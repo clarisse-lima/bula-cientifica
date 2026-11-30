@@ -50,8 +50,9 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two. So HPA gives
   two separate facts: the classification ("tissue enhanced") and the measured RNA level in all 48 tissues
   (consensus nTPM), which feeds the body map. A sentence about the kidney cites the measured profile,
-  never the classification. I store raw numbers only; how to group them (low / medium / high) is a
-  separate decision.
+  never the classification. For the body map I use HPA's own cutoff, nTPM ≥ 1 = "detected", and no
+  low / medium / high bands of my own: the adrenal gland (34) and the kidney (17) are far below the liver
+  (90), yet that is where losartan acts, so bands would suggest a ranking that means nothing clinically.
 - **Open Targets indications are matched through the ontology mapping, and both names are shown.**
   ChEMBL still records indications with EFO IDs (hypertension = EFO:0000537), but Open Targets moved
   most diseases to MONDO (hypertensive disorder = MONDO_0005044), so a plain ID comparison found nothing.
