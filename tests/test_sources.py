@@ -241,6 +241,7 @@ def test_opentargets_separates_independent_from_clinical_evidence(losartan_fetch
         "literature", "animal_model", "genetic_literature"}
     assert hypertension["clinical_evidence"] == {"clinical": pytest.approx(0.999, abs=1e-3)}
     assert hypertension["unclassified_evidence"] == {}
+    assert hypertension["excluded_evidence"] == {}
     assert "scores_by_evidence_type" not in hypertension  # the mixed dict is gone
 
     # Only literature is marked as automated text mining.
@@ -259,18 +260,25 @@ def test_opentargets_unknown_evidence_type_is_left_unclassified():
                       url="u", data={"term": "hypertension", "efo_id": "EFO:0000537", "mesh_id": None})
     row = {"disease": {"id": "EFO_0000537", "name": "hypertension", "obsoleteTerms": [], "dbXRefs": []},
            "score": 0.5,
-           "datatypeScores": [{"id": "clinical", "score": 0.9}, {"id": "rna_expression", "score": 0.3}]}
+           "datatypeScores": [{"id": "clinical", "score": 0.9}, {"id": "new_type", "score": 0.3}]}
     response = {"data": {"target": {"approvedSymbol": "G",
                                     "associatedDiseases": {"count": 1, "rows": [row]}}}}
     [fact] = opentargets.associations_for_indications(
         FakeFetcher({opentargets.API: response}), "ENSG1", [indication])
 
     # Not guessed: neither independent nor clinical, and it does not count as independent support.
-    assert fact.data["unclassified_evidence"] == {"rna_expression": 0.3}
+    assert fact.data["unclassified_evidence"] == {"new_type": 0.3}
     assert fact.data["independent_evidence"] == []
     assert fact.data["has_independent_evidence"] is False
 
 
 def test_opentargets_zero_score_is_not_independent_support():
     data = opentargets._classify_evidence([{"id": "animal_model", "score": 0.0}])
+    assert data["has_independent_evidence"] is False
+
+
+def test_opentargets_rna_expression_is_excluded_by_decision():
+    data = opentargets._classify_evidence([{"id": "rna_expression", "score": 0.3}])
+    assert data["excluded_evidence"] == {"rna_expression": 0.3}
+    assert data["unclassified_evidence"] == {}
     assert data["has_independent_evidence"] is False

@@ -66,5 +66,5 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   circular: it is the conclusion used as the proof. I count as independent only genetic association,
   genetic literature, animal model and literature, and I label literature as what it is in Open Targets:
   automated text mining, not a curated review. Each fact keeps the two groups apart and says whether the
-  link has any independent evidence. I do not classify new evidence types by default: if Open Targets
-  returns another one, `collect` warns and I decide.
+  link has any independent evidence. RNA expression is left out for now: it counts for nothing. I do not
+  classify new evidence types by default: if Open Targets returns another one, `collect` warns and I decide.

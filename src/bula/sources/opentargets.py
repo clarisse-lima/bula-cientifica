@@ -18,7 +18,8 @@ Evidence types (decision 30/11/2026, by the author, a pharmacist). "Clinical" ev
 drugs already used for the disease, so citing it to explain why a drug works is circular. Only
 these count as independent support: genetic association, genetic literature, animal model and
 literature. "Literature" in Open Targets is automated text mining (Europe PMC), and is marked so.
-Any other type is left unclassified (never guessed) and reported, so the author can decide.
+Types the author chose to leave out (rna_expression, 30/11/2026) go to `excluded_evidence` and count
+for nothing. Any other type is left unclassified (never guessed) and reported, so the author can decide.
 """
 
 from __future__ import annotations
@@ -50,12 +51,14 @@ MATCH_TIERS = ("same_id", "obsolete_term", "efo_cross_reference", "mesh_cross_re
 # Closed lists: a type that is in neither goes to `unclassified_evidence` until the author decides.
 INDEPENDENT_EVIDENCE_TYPES = ("genetic_association", "genetic_literature", "animal_model", "literature")
 CLINICAL_EVIDENCE_TYPES = ("clinical",)
+# Left out by the author's decision (30/11/2026, "for now"): not independent, not clinical, no warning.
+EXCLUDED_EVIDENCE_TYPES = ("rna_expression",)
 TEXT_MINING_EVIDENCE_TYPES = ("literature",)  # Europe PMC text mining, not curated
 
 
 def _classify_evidence(datatype_scores: list[dict]) -> dict:
-    """Split Open Targets evidence scores into independent, clinical (circular) and unclassified."""
-    independent, clinical, unclassified = [], {}, {}
+    """Split Open Targets evidence scores into independent, clinical (circular), excluded and unclassified."""
+    independent, clinical, excluded, unclassified = [], {}, {}, {}
     for item in datatype_scores:
         kind, score = item["id"], item["score"]
         if kind in INDEPENDENT_EVIDENCE_TYPES:
@@ -66,11 +69,14 @@ def _classify_evidence(datatype_scores: list[dict]) -> dict:
             })
         elif kind in CLINICAL_EVIDENCE_TYPES:
             clinical[kind] = score
+        elif kind in EXCLUDED_EVIDENCE_TYPES:
+            excluded[kind] = score
         else:
             unclassified[kind] = score
     return {
         "independent_evidence": independent,
         "clinical_evidence": clinical,
+        "excluded_evidence": excluded,
         "unclassified_evidence": unclassified,
         "has_independent_evidence": any(item["score"] > 0 for item in independent),
     }

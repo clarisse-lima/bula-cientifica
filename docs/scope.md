@@ -64,8 +64,9 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
 - Each Open Targets fact keeps the two groups apart (`independent_evidence`, `clinical_evidence`) and says
   whether the link has any independent evidence (`has_independent_evidence`). The overall Open Targets score
   mixes both, so it is never used as support either.
+- `rna_expression` (seen in 5 links on 30/11/2026: ibuprofeno, metformina, prednisona, salbutamol) is left
+  out for now: stored apart as `excluded_evidence`, it counts as neither independent nor clinical.
 - Any other evidence type is left unclassified and raises a warning in `collect`; the author decides.
-  Seen on 30/11/2026 and still undecided: `rna_expression` (5 links: ibuprofeno, metformina, prednisona, salbutamol).
 
 ## Source validation (losartan, 30/11/2026)
 | Source | Result |
