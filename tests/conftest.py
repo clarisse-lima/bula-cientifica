@@ -42,6 +42,7 @@ LOSARTAN_ROUTES = {
     "https://reactome.org/ContentService/data/mapping/UniProt/P30556/pathways": load("reactome_P30556.json"),
     "https://www.proteinatlas.org/api/search_download.php": load("hpa_AGTR1.json"),
     "https://api.fda.gov/drug/label.json": load("openfda_label_losartan.json"),
+    "https://api.platform.opentargets.org/api/v4/graphql": load("opentargets_AGTR1.json"),
 }
 
 

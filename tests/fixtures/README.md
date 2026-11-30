@@ -10,3 +10,7 @@ Edited by hand (documented here so nobody mistakes them for raw responses):
   first on purpose, to test that PubMed references are sorted ahead of it.
 - `openfda_label_losartan.json`: 3 most recent labels for "losartan", only the sections we use.
   Includes a losartan + hydrochlorothiazide label on purpose (the combination filter must skip it).
+- `opentargets_AGTR1.json`: first page (500 rows) of AGTR1 associated diseases, recorded on 2026-11-30,
+  trimmed to 6 rows: 4 losartan indications (hypertension, proteinuria, kidney disorder, chronic
+  kidney disease) and 2 diseases that are *not* losartan indications (renal tubular dysgenesis,
+  heart failure), to test that the filter leaves them out. `count` set to 6 so the client stops paging.

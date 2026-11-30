@@ -10,7 +10,8 @@ def test_losartan_end_to_end(losartan_fetcher):
     assert result.parent_chembl_id == "CHEMBL191"
     kinds = {fact.kind for fact in result.facts}
     for expected in ("mechanism", "indication", "target", "structure", "pathway",
-                     "tissue_expression", "label_mechanism_of_action", "label_drug_interactions"):
+                     "tissue_expression", "label_mechanism_of_action", "label_drug_interactions",
+                     "target_disease_evidence"):
         assert expected in kinds, f"missing {expected}"
     assert result.warnings == []
     # Fact IDs are unique: they are what the writing step will cite.

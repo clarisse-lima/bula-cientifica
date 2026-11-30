@@ -3,6 +3,7 @@
 Order of the chain:
     name -> ChEMBL parent -> mechanisms -> targets -> UniProt accessions
          -> AlphaFold structure, Reactome pathways (per protein), HPA expression (per gene)
+         -> Open Targets evidence linking each human target to the drug's approved indications
     parent -> approved indications
     US name -> openFDA label sections
 
@@ -34,7 +35,7 @@ def load_drug(pt_name: str, drugs_file: Path = DRUGS_FILE) -> dict:
     raise KeyError(f"'{pt_name}' is not in the v1 drug set ({drugs_file.name})")
 
 
-def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = False) -> DrugFacts:
+def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = True) -> DrugFacts:
     result = DrugFacts(query=drug["pt"], inn=drug["chembl_name"].lower())
     facts: dict[str, Fact] = {}  # keyed by id: the same protein can be reached twice
 
@@ -103,11 +104,10 @@ def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = False) -> Drug
             if expression:
                 add(expression)
                 if use_opentargets:
-                    indication_ids = [f.data["efo_id"] for f in indication_facts]
                     add(safely(
                         f"opentargets {gene}",
                         lambda: opentargets.associations_for_indications(
-                            fetcher, expression.data["ensembl_id"], indication_ids
+                            fetcher, expression.data["ensembl_id"], indication_facts
                         ),
                     ))
             else:

@@ -1,6 +1,7 @@
 from conftest import CHEMBL, FakeFetcher, load
 
 from bula.sources import alphafold, chembl, hpa, openfda, opentargets, reactome
+from bula.models import Fact
 
 
 # --- ChEMBL ---------------------------------------------------------------------------
@@ -108,14 +109,86 @@ def test_openfda_no_label():
     assert openfda.label_sections(FakeFetcher({}), "metamizole") == []
 
 
-def test_opentargets_filters_to_drug_indications():
-    # Synthetic response (the live API is not validated yet; see scripts/check_sources.py).
-    response = {"data": {"target": {"approvedSymbol": "AGTR1", "associatedDiseases": {"rows": [
-        {"disease": {"id": "EFO_0000537", "name": "hypertension"}, "score": 0.8,
-         "datatypeScores": [{"id": "genetic_association", "score": 0.7}]},
-        {"disease": {"id": "EFO_0000000", "name": "unrelated"}, "score": 0.5, "datatypeScores": []},
-    ]}}}}
-    fetcher = FakeFetcher({opentargets.API: response})
-    facts = opentargets.associations_for_indications(fetcher, "ENSG00000144891", ["EFO:0000537", None])
-    assert [f.data["disease"] for f in facts] == ["hypertension"]
-    assert fetcher.calls[0][0] == "POST"
+def _losartan_indications(losartan_fetcher):
+    return chembl.indications(losartan_fetcher, "CHEMBL191")
+
+
+def test_opentargets_maps_chembl_efo_indications_to_mondo(losartan_fetcher):
+    # Real response: ChEMBL says EFO:0000537 "hypertension", Open Targets says MONDO_0005044.
+    losartan_fetcher.routes[opentargets.API] = load("opentargets_AGTR1.json")
+    facts = opentargets.associations_for_indications(
+        losartan_fetcher, "ENSG00000144891", _losartan_indications(losartan_fetcher))
+    by_disease = {f.data["disease_id"]: f.data for f in facts}
+
+    hypertension = by_disease["MONDO_0005044"]
+    assert hypertension["disease"] == "hypertensive disorder"
+    assert hypertension["chembl_indication"] == "hypertension"
+    assert hypertension["chembl_indication_id"] == "EFO:0000537"
+    assert hypertension["chembl_indication_fact_id"] == "chembl:indication:CHEMBL191:EFO:0000537"
+    assert hypertension["matched_via"] == "obsolete_term"
+    assert by_disease["HP_0000093"]["matched_via"] == "same_id"
+    # Associated with AGTR1 but not an approved indication of losartan: left out.
+    assert "MONDO_0017609" not in by_disease and "MONDO_0005252" not in by_disease
+    assert losartan_fetcher.calls[-1][0] == "POST"
+    ids = [f.id for f in facts]
+    assert "opentargets:ENSG00000144891:MONDO_0005044:EFO_0000537" in ids
+    assert len(ids) == len(set(ids))
+
+
+def test_opentargets_keeps_only_the_best_match_tier():
+    indication = Fact(
+        id="chembl:indication:X:EFO:0000537", source="chembl", kind="indication", url="u",
+        data={"term": "hypertension", "efo_id": "EFO:0000537", "mesh_id": "D006973"})
+    rows = [
+        {"disease": {"id": "MONDO_0005044", "name": "hypertensive disorder",
+                     "obsoleteTerms": ["EFO_0000537"], "dbXRefs": ["MESH:D006973"]},
+         "score": 0.7, "datatypeScores": []},
+        {"disease": {"id": "MONDO_9999999", "name": "only shares the MeSH code",
+                     "obsoleteTerms": [], "dbXRefs": ["MESH:D006973"]},
+         "score": 0.4, "datatypeScores": []},
+    ]
+    response = {"data": {"target": {"approvedSymbol": "AGTR1",
+                                    "associatedDiseases": {"count": 2, "rows": rows}}}}
+    facts = opentargets.associations_for_indications(
+        FakeFetcher({opentargets.API: response}), "ENSG00000144891", [indication])
+    assert [f.data["disease_id"] for f in facts] == ["MONDO_0005044"]
+
+
+def test_opentargets_reads_every_page():
+    class PagedFetcher:
+        def __init__(self):
+            self.indexes = []
+
+        def post_json(self, url, body):
+            index = body["variables"]["index"]
+            self.indexes.append(index)
+            size = opentargets.PAGE_SIZE if index == 0 else 1
+            rows = [{"disease": {"id": f"MONDO_{index}_{n}", "name": "x", "obsoleteTerms": [],
+                                 "dbXRefs": []}, "score": 0.1, "datatypeScores": []}
+                    for n in range(size)]
+            return {"data": {"target": {"approvedSymbol": "AGTR1", "associatedDiseases": {
+                "count": opentargets.PAGE_SIZE + 1, "rows": rows}}}}
+
+    fetcher = PagedFetcher()
+    opentargets.associations_for_indications(fetcher, "ENSG00000144891", [])
+    assert fetcher.indexes == [0, 1]
+
+
+def test_opentargets_two_indications_on_one_disease_keep_both_links():
+    def indication(efo, term):
+        return Fact(id=f"chembl:indication:X:{efo}", source="chembl", kind="indication", url="u",
+                    data={"term": term, "efo_id": efo, "mesh_id": None})
+
+    merged = {"disease": {"id": "MONDO_1", "name": "merged disease",
+                          "obsoleteTerms": ["EFO_0000001", "EFO_0000002"], "dbXRefs": []},
+              "score": 0.6, "datatypeScores": []}
+    response = {"data": {"target": {"approvedSymbol": "G",
+                                    "associatedDiseases": {"count": 1, "rows": [merged]}}}}
+    indications = [indication("EFO:0000001", "first"), indication("EFO:0000002", "second")]
+
+    for order in (indications, indications[::-1]):
+        facts = opentargets.associations_for_indications(
+            FakeFetcher({opentargets.API: response}), "ENSG1", order)
+        assert sorted(f.data["chembl_indication"] for f in facts) == ["first", "second"]
+        assert sorted(f.id for f in facts) == ["opentargets:ENSG1:MONDO_1:EFO_0000001",
+                                               "opentargets:ENSG1:MONDO_1:EFO_0000002"]
