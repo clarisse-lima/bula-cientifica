@@ -1,3 +1,5 @@
+import pytest
+
 from conftest import CHEMBL, FakeFetcher, load
 
 from bula.sources import alphafold, chembl, hpa, openfda, opentargets, reactome
@@ -224,3 +226,51 @@ def test_opentargets_two_indications_on_one_disease_keep_both_links():
         assert sorted(f.data["chembl_indication"] for f in facts) == ["first", "second"]
         assert sorted(f.id for f in facts) == ["opentargets:ENSG1:MONDO_1:EFO_0000001",
                                                "opentargets:ENSG1:MONDO_1:EFO_0000002"]
+
+
+def test_opentargets_separates_independent_from_clinical_evidence(losartan_fetcher):
+    losartan_fetcher.routes[opentargets.API] = load("opentargets_AGTR1.json")
+    facts = opentargets.associations_for_indications(
+        losartan_fetcher, "ENSG00000144891", _losartan_indications(losartan_fetcher))
+    by_disease = {f.data["disease_id"]: f.data for f in facts}
+
+    # Hypertension: independent evidence (literature, animal model, genetic literature) + clinical.
+    hypertension = by_disease["MONDO_0005044"]
+    assert hypertension["has_independent_evidence"] is True
+    assert {e["type"] for e in hypertension["independent_evidence"]} == {
+        "literature", "animal_model", "genetic_literature"}
+    assert hypertension["clinical_evidence"] == {"clinical": pytest.approx(0.999, abs=1e-3)}
+    assert hypertension["unclassified_evidence"] == {}
+    assert "scores_by_evidence_type" not in hypertension  # the mixed dict is gone
+
+    # Only literature is marked as automated text mining.
+    mining = {e["type"]: e["automated_text_mining"] for e in hypertension["independent_evidence"]}
+    assert mining == {"literature": True, "animal_model": False, "genetic_literature": False}
+
+    # Proteinuria: only clinical evidence -> circular, no independent support.
+    proteinuria = by_disease["HP_0000093"]
+    assert proteinuria["has_independent_evidence"] is False
+    assert proteinuria["independent_evidence"] == []
+    assert set(proteinuria["clinical_evidence"]) == {"clinical"}
+
+
+def test_opentargets_unknown_evidence_type_is_left_unclassified():
+    indication = Fact(id="chembl:indication:X:EFO:0000537", source="chembl", kind="indication",
+                      url="u", data={"term": "hypertension", "efo_id": "EFO:0000537", "mesh_id": None})
+    row = {"disease": {"id": "EFO_0000537", "name": "hypertension", "obsoleteTerms": [], "dbXRefs": []},
+           "score": 0.5,
+           "datatypeScores": [{"id": "clinical", "score": 0.9}, {"id": "rna_expression", "score": 0.3}]}
+    response = {"data": {"target": {"approvedSymbol": "G",
+                                    "associatedDiseases": {"count": 1, "rows": [row]}}}}
+    [fact] = opentargets.associations_for_indications(
+        FakeFetcher({opentargets.API: response}), "ENSG1", [indication])
+
+    # Not guessed: neither independent nor clinical, and it does not count as independent support.
+    assert fact.data["unclassified_evidence"] == {"rna_expression": 0.3}
+    assert fact.data["independent_evidence"] == []
+    assert fact.data["has_independent_evidence"] is False
+
+
+def test_opentargets_zero_score_is_not_independent_support():
+    data = opentargets._classify_evidence([{"id": "animal_model", "score": 0.0}])
+    assert data["has_independent_evidence"] is False
