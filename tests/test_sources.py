@@ -91,9 +91,33 @@ def test_reactome_non_human_target_sends_no_species(losartan_fetcher):
 def test_hpa_keeps_only_exact_gene_match():
     rows = load("hpa_AGTR1.json") + [{"Gene": "AGTR1-AS1", "Ensembl": "ENSG0", "RNA tissue specific nTPM": {}}]
     fetcher = FakeFetcher({"https://www.proteinatlas.org/api/search_download.php": rows})
-    fact = hpa.tissue_expression(fetcher, "AGTR1")
-    assert fact.data["ensembl_id"] == "ENSG00000144891"
-    assert fact.data["enhanced_tissues_ntpm"] == {"liver": 90.3, "placenta": 133.2}
+    classification, consensus = hpa.tissue_expression(fetcher, "AGTR1")
+    assert classification.data["ensembl_id"] == "ENSG00000144891"
+    assert classification.data["enhanced_tissues_ntpm"] == {"liver": 90.3, "placenta": 133.2}
+    assert consensus.data["ensembl_id"] == "ENSG00000144891"
+
+
+def test_hpa_consensus_profile_is_a_separate_fact_with_every_tissue():
+    fetcher = FakeFetcher({"https://www.proteinatlas.org/api/search_download.php": load("hpa_AGTR1.json")})
+    classification, consensus = hpa.tissue_expression(fetcher, "AGTR1")
+
+    # Two facts, two IDs: text about kidney expression must not cite the "enhanced" classification.
+    assert classification.id == "hpa:ENSG00000144891:tissue"
+    assert consensus.id == "hpa:ENSG00000144891:tissue_consensus"
+    assert consensus.kind == "tissue_consensus"
+
+    profile = consensus.data["ntpm_by_tissue"]
+    assert len(profile) == len(hpa.TISSUES) == 48
+    # Where losartan acts is in the profile, even though HPA does not call it "enhanced".
+    assert profile["kidney"] == 17.2
+    assert profile["adrenal gland"] == 34.1
+    assert profile["blood vessel"] == 11.4
+    assert profile["bone marrow"] == 0.0
+    assert fetcher.calls[0][2]["columns"].endswith("t_RNA_vagina")
+
+
+def test_hpa_unknown_gene_returns_no_facts():
+    assert hpa.tissue_expression(FakeFetcher({}), "NOPE") == []
 
 
 def test_openfda_skips_combination_labels(losartan_fetcher):

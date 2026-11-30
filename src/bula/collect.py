@@ -107,7 +107,7 @@ def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = True) -> DrugF
                     add(safely(
                         f"opentargets {gene}",
                         lambda: opentargets.associations_for_indications(
-                            fetcher, expression.data["ensembl_id"], indication_facts
+                            fetcher, expression[0].data["ensembl_id"], indication_facts
                         ),
                     ))
             else:
