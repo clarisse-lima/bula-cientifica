@@ -1,0 +1,33 @@
+{
+ "mechanisms": [
+  {
+   "action_type": "INHIBITOR",
+   "direct_interaction": 1,
+   "mec_id": 6238,
+   "mechanism_comment": "The pharmacologically active dipyrone metabolite, 4-methylamino-antipyrine (MAA), targets the initiation of the catalytic reaction of both COX isoforms by reducing the higher oxidation states of COX or sequestering activating peroxides.",
+   "mechanism_of_action": "Cyclooxygenase inhibitor",
+   "mechanism_refs": [
+    {
+     "ref_id": "15137974",
+     "ref_type": "PubMed",
+     "ref_url": "http://europepmc.org/abstract/MED/15137974"
+    },
+    {
+     "ref_id": "27161474",
+     "ref_type": "PubMed",
+     "ref_url": "http://europepmc.org/abstract/MED/27161474"
+    }
+   ],
+   "molecule_chembl_id": "CHEMBL3989803",
+   "parent_molecule_chembl_id": "CHEMBL461522",
+   "target_chembl_id": "CHEMBL2094253"
+  }
+ ],
+ "page_meta": {
+  "limit": 20,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total_count": 1
+ }
+}

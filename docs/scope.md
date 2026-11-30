@@ -1,0 +1,135 @@
+# bula-cientifica — Scope (v1, draft)
+
+> Working name. Final repo name still open.
+
+## Status (30/11/2026)
+Running in parallel with lead-agent (lead-agent stays the priority).
+- Done: data layer (steps 1–2): source clients with cache and retries, Fact model, `collect` for one drug,
+  24 offline tests with recorded responses, live smoke script `scripts/check_sources.py`.
+- Next for Clarisse: run `pytest` and `scripts/check_sources.py` on her machine; fix the drug names that fail.
+- Then: step 3 (writing from facts, prompts) and evals — core work, done by Clarisse with explanations.
+
+## Problem
+A drug leaflet (bula) lists *what* a medicine does, but never *why*: why it works for its indication,
+why it causes a given side effect, why it interacts with another drug. The scientific answer exists,
+but it is scattered across a dozen databases and thousands of papers that students, pharmacists and
+curious patients will never cross-reference by hand.
+
+## Goal
+An interactive "scientific leaflet": for each medicine, a page that explains and *shows* its full
+mechanism of action, from the molecule to the body, in text and visuals, with every claim linked
+to its source.
+
+## What a page contains (v1) and where each part comes from
+
+| Section | What it shows | Source |
+|-|-|-|
+| 1. Identity | Brand name (BR) → active ingredient, drug class | ANVISA open data (registered medicines, includes active ingredient); v1 uses a curated mapping in `data/drugs.json` |
+| 2. Mechanism of action | Primary target(s) and action type (inhibitor, agonist...), the target protein in 3D with the binding site highlighted, the pathway it changes | ChEMBL (mechanisms), AlphaFold DB + PDBe ligand-bound structures when available (Mol* viewer), Reactome (pathways) |
+| 3. Indications and why it fits | Approved indications + the chain "drug → target → pathway → disease" that explains why it works | ChEMBL (drug indications), Open Targets (target–disease evidence) |
+| 4. Where it acts in the body | Tissues where each target is expressed, on a body map | Human Protein Atlas |
+| 5. Adverse effects | Three kinds of evidence, always shown separately: (a) established effects from the label; (b) mechanistic hypotheses: off-targets × tissue expression; (c) reporting signal (number of reports, never presented as causation) | openFDA drug labels, ChEMBL bioactivity (off-targets), openFDA FAERS |
+| 6. Interactions | Mechanism of pharmacokinetic interactions (shared CYP enzymes / transporters: who inhibits, who depends on it) + label interaction text | FDA table of substrates/inhibitors/inducers, openFDA labels |
+| 7. Evidence | Key papers + literature-derived residue annotations on the protein | Europe PMC, AlphaFold DB residue annotations (Oct 2026) |
+
+## Architecture: compile, don't chat
+1. **Fetch**: one client per source; results cached. *(done)*
+2. **Normalize**: everything becomes a JSON of *facts*, each with a source ID and URL. *(done)*
+3. **Write**: the LLM writes the text sections using *only* those facts; every sentence cites fact IDs.
+4. **Validate**: sentences without a valid citation are rejected; unsupported-claim check.
+5. **Store and render**: pages are generated in batch, reviewed, and served. The frontend only renders.
+6. (v2) Grounded chat "ask about this medicine", answering only from the page's facts.
+
+The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project 4).
+
+### Source hierarchy
+1. Curated structured databases (ChEMBL, Open Targets, HPA, Reactome, AlphaFold DB, openFDA, ANVISA): the backbone of every page.
+2. Peer-reviewed literature (Europe PMC): further reading in v1; may add or contest mechanisms from v2.
+3. General web: never the only source of a claim.
+
+### Decision (30/11/2026): ChEMBL is the single source of truth for mechanism of action in v1
+- The mechanism section shows exactly what ChEMBL records: every mechanism record, with its references.
+  When ChEMBL has several records (paracetamol: 3), all are shown; none is dropped or merged.
+- Why: one source = consistent, reproducible pages, and an automatic eval (target correctness vs ChEMBL).
+- Trade-off: ChEMBL can lag behind the literature (e.g. dipirona: only COX recorded, while papers discuss
+  other pathways). Mitigation: the section is labelled "Mecanismo segundo o ChEMBL", with a link to the record.
+- v2: mechanisms proposed in the literature but absent from ChEMBL, shown separately as "under discussion".
+
+## Source validation (losartan, 30/11/2026)
+| Source | Result |
+|-|-|
+| ChEMBL molecule → parent | OK. LOSARTAN = CHEMBL191 |
+| ChEMBL mechanism | OK, by parent. Record stored under LOSARTAN POTASSIUM (CHEMBL995); 1 ref (DailyMed) |
+| ChEMBL indications (phase 4) | OK. 6: hypertension, proteinuria, cardiovascular disease, kidney disease, stroke, CKD |
+| ChEMBL target | OK. CHEMBL227 → UniProt P30556 (AGTR1); xrefs list experimental PDB structures (4YAY, 4ZUD...) → candidates for ligand-bound views |
+| AlphaFold DB (new schema) | OK. AF-P30556-F1 v6, mean pLDDT 82.3, ~12% very low confidence |
+| Reactome | OK. 4 pathways incl. "G alpha (q) signalling events" |
+| Human Protein Atlas | OK, but see edge case "tissue enhanced" below |
+| openFDA labels | OK. Phrase search matches salts; sort by date works; combination labels appear (filtered out) |
+| Open Targets | GET → HTTP 500; GraphQL needs POST. Client written, **not yet validated live** (off by default) |
+
+## v1 drug set (20, chosen to interact with each other)
+losartana, enalapril, anlodipino, atorvastatina, sinvastatina, metformina, omeprazol, clopidogrel,
+varfarina, ibuprofeno, dipirona, paracetamol, amoxicilina, claritromicina, sertralina, fluoxetina,
+loratadina, salbutamol, levotiroxina, prednisona.
+
+Built-in interaction stories: omeprazol × clopidogrel (CYP2C19), sinvastatina × claritromicina (CYP3A4),
+varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
+
+## Out of scope (v1)
+- Doses, posology, or any personal recommendation
+- A clinical interaction *checker* (v1 explains mechanisms; it does not clear combinations)
+- Any medicine on demand (v1 = the curated 20; on-demand pages are v2, labelled "not reviewed")
+- Mechanisms from the literature that ChEMBL does not record (v2)
+- Custom animations (v1 visuals: 3D protein, body map, pathway diagram)
+- Parsing Brazilian leaflet PDFs (v2)
+- DrugBank (license does not fit a public app)
+
+## Edge cases (from real pharmacy experience and first data checks)
+- **Dipirona**: widely used in Brazil, not approved in the US → no FDA label; page must degrade gracefully
+- **Parent vs child IDs in ChEMBL** (checked 30/11/2026): mechanisms can be stored under a salt or other form
+  (losartan → LOSARTAN POTASSIUM; dipirona → DIPYRONE CHEMBL3989803, parent METAMIZOLE CHEMBL461522).
+  Always resolve the parent and query by `parent_molecule_chembl_id`
+- **Multiple mechanism records** (checked 30/11/2026): paracetamol has 3 in ChEMBL
+  (COX inhibition, FAAH, TRPV1 via the metabolite AM404). Show all three
+- **Reference quality inside curated data**: some ChEMBL mechanism references are Wikipedia →
+  show PubMed references first and label the rest
+- **"Tissue enhanced" ≠ "where the drug acts"** (checked 30/11/2026): HPA marks AGTR1 as enhanced in liver
+  and placenta, while losartan acts on vessels, adrenal gland and kidney. The text must never turn this
+  field into "acts in the liver"; the body map needs the full expression profile (TODO: HPA consensus tissue table)
+- **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations): pick the most
+  recent single-ingredient label with a mechanism section
+- **Prodrugs** (clopidogrel, enalapril, prednisona, sinvastatina, omeprazol, and losartana's active metabolite):
+  the active molecule ≠ what is swallowed
+- **Non-human targets** (amoxicilina, claritromicina → bacterial proteins; AlphaFold DB has them too; no human tissue map)
+- **Hormone replacement** (levotiroxina): "target" is the natural hormone's receptor
+- **Name mismatch** PT ↔ EN and salts (losartana potássica → losartan potassium; salbutamol → ALBUTEROL;
+  paracetamol → ACETAMINOPHEN)
+- **Combination products** (one brand, several active ingredients)
+- **Low-confidence regions** of the AlphaFold model: show the confidence, never hide it
+- **Reports ≠ causation**: FAERS counts always labelled as reports
+
+## Safety and framing
+Educational and scientific content, not medical advice. No doses. Every claim sourced.
+Visible disclaimer. The gold set is reviewed by a pharmacist (the author).
+
+## Evals
+- Gold set: 20 drugs × fixed checks, written and reviewed by the author
+- Target correctness vs ChEMBL mechanisms (every ChEMBL record present, nothing added)
+- Citation coverage: % of sentences with a valid source
+- Unsupported-claim rate (LLM judge + manual sample)
+- Tissue claims: no sentence presents "tissue enhanced" as "where the drug acts"
+- Cost and time per generated page
+All numbers in the README.
+
+## Stack
+Python (httpx, pydantic), Anthropic SDK (structured outputs / tool calling, no agent framework),
+Postgres/Supabase (or JSON files in v1), FastAPI, pytest, GitHub Actions.
+Frontend kept light: Mol* (pdbe-molstar web component) + SVG body map + Reactome diagram.
+
+## Timeline
+Started in parallel on 30/11/2026 (data layer). Original slot: weeks 8–11 shared with mcp-server:
+- Week 8: data layer + 5 drugs end to end (data layer already done)
+- Week 9: text generation + evals
+- Week 10: frontend + all 20 drugs
+- Week 11: mcp-server exposing the same data layer

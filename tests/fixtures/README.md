@@ -1,0 +1,12 @@
+# Test fixtures
+
+Real API responses captured on 2026-11-30, so tests run offline and are reproducible.
+
+Edited by hand (documented here so nobody mistakes them for raw responses):
+- `chembl_target_CHEMBL227.json`: synonyms and cross-references trimmed to the ones the code reads.
+- `alphafold_P30556.json`, `reactome_P30556.json`: sequence and some metadata fields removed.
+- `chembl_mechanism_dipyrone.json`: `mechanism_comment` shortened, references trimmed to 2.
+- `chembl_mechanism_paracetamol.json`: references trimmed and the Wikipedia reference moved
+  first on purpose, to test that PubMed references are sorted ahead of it.
+- `openfda_label_losartan.json`: 3 most recent labels for "losartan", only the sections we use.
+  Includes a losartan + hydrochlorothiazide label on purpose (the combination filter must skip it).

@@ -1,0 +1,81 @@
+{
+ "organism": "Homo sapiens",
+ "pref_name": "Type-1 angiotensin II receptor",
+ "target_chembl_id": "CHEMBL227",
+ "target_components": [
+  {
+   "accession": "P30556",
+   "component_description": "Type-1 angiotensin II receptor",
+   "component_id": 132,
+   "component_type": "PROTEIN",
+   "relationship": "SINGLE PROTEIN",
+   "target_component_synonyms": [
+    {
+     "component_synonym": "AGTR1",
+     "syn_type": "GENE_SYMBOL"
+    },
+    {
+     "component_synonym": "AGTR1A",
+     "syn_type": "GENE_SYMBOL_OTHER"
+    },
+    {
+     "component_synonym": "AT1 receptor",
+     "syn_type": "UNIPROT"
+    }
+   ],
+   "target_component_xrefs": [
+    {
+     "xref_id": "P30556",
+     "xref_name": null,
+     "xref_src_db": "AlphaFoldDB"
+    },
+    {
+     "xref_id": "4YAY",
+     "xref_name": null,
+     "xref_src_db": "PDB"
+    },
+    {
+     "xref_id": "4YAY",
+     "xref_name": "A",
+     "xref_src_db": "PDBe"
+    },
+    {
+     "xref_id": "4ZUD",
+     "xref_name": "A",
+     "xref_src_db": "PDBe"
+    },
+    {
+     "xref_id": "6DO1",
+     "xref_name": "A",
+     "xref_src_db": "PDBe"
+    },
+    {
+     "xref_id": "6OS0",
+     "xref_name": "A",
+     "xref_src_db": "PDBe"
+    },
+    {
+     "xref_id": "6OS1",
+     "xref_name": "A",
+     "xref_src_db": "PDBe"
+    },
+    {
+     "xref_id": "6OS2",
+     "xref_name": "A",
+     "xref_src_db": "PDBe"
+    },
+    {
+     "xref_id": "HGNC:336",
+     "xref_name": "AGTR1",
+     "xref_src_db": "HGNC"
+    },
+    {
+     "xref_id": "R-HSA-416476",
+     "xref_name": "G alpha (q) signalling events",
+     "xref_src_db": "Reactome"
+    }
+   ]
+  }
+ ],
+ "target_type": "SINGLE PROTEIN"
+}

@@ -1,0 +1,15 @@
+[
+ {
+  "Gene": "AGTR1",
+  "Ensembl": "ENSG00000144891",
+  "Uniprot": [
+   "P30556"
+  ],
+  "RNA tissue specificity": "Tissue enhanced",
+  "RNA tissue distribution": "Detected in many",
+  "RNA tissue specific nTPM": {
+   "liver": "90.3",
+   "placenta": "133.2"
+  }
+ }
+]

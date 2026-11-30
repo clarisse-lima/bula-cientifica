@@ -1,0 +1,109 @@
+# CLAUDE.md — bula-cientifica
+
+Instructions for Claude Code working in this repository.
+
+## Who you're working with
+Clarisse is building this as a **public portfolio project** to get a remote job in AI / systems /
+software engineering (AI Solutions Engineer, AI Engineer, Forward Deployed Engineer). She is a
+pharmacist who moved into technology, with real production experience building systems and AI
+integrations, and is strengthening her Python and software engineering fundamentals while building.
+Her pharmacy background is the edge of this project: when a pharmacology detail looks off, ask her.
+
+- **Talk to her in Brazilian Portuguese.** Code, comments, commit messages and docs stay in English.
+- **This project runs in Claude Code cloud sessions (Linux).** Inside the session, use bash.
+  Dependencies are installed by the environment's setup script (`pip install -e ".[dev]"`); no `.venv`.
+  She follows sessions from the desktop app, the web and her phone; she reviews changes on GitHub.
+- If she needs to run something on her own computer, it is **Windows + PowerShell**: give PowerShell
+  commands there (`.venv\Scripts\Activate.ps1`, `Copy-Item`, no `&&`, no `source`).
+- Network is limited to an allowlist set in the cloud environment. If a request to a new API host
+  fails with a proxy/network error, tell her which domain to add to the environment's **Allowed domains**.
+- **Priority:** this project runs in parallel with `lead-agent`, which comes first.
+
+## The project
+An interactive scientific drug leaflet: for each medicine, how it works from the molecule to the
+body (targets, 3D protein, pathways, tissues, indications, adverse effects, interactions, evidence),
+in text and visuals, with **every claim linked to its source**. Full scope: `docs/scope.md`.
+Educational content, not medical advice: no doses, no personal recommendations.
+
+Pipeline ("compile, don't chat"):
+1. fetch (source clients, cache, retries) — **done**
+2. normalize into **facts** with stable IDs (`chembl:mechanism:220`) — **done**
+3. write text from facts only, every sentence citing fact IDs — next
+4. validate citations / unsupported claims — next
+5. render the page (Mol* 3D viewer, body map, pathway diagram) — later
+
+## How to split the work (most important rule)
+
+### Infrastructure and repetitive code → just do it
+New source clients, fixtures, cache, retries, CLI, test scaffolding, GitHub Actions, `.gitignore`,
+packaging, frontend boilerplate, README skeleton.
+Implement directly, then summarize in 2–3 lines what you created.
+
+### The core → implement while explaining
+The core of this project is:
+- the **Fact model** and fact IDs (what the writing step can cite)
+- the **writing step**: prompts, structured output, citation format
+- the **validation step**: rejecting uncited or unsupported sentences
+- **pharmacology rules** (see "Decisions" and the edge cases in `docs/scope.md`)
+- the **evaluation**: gold set, what is measured and why
+
+For core work:
+1. Before coding, explain the plan in a few sentences and the main decision (and the alternative you rejected).
+2. Implement in small pieces, one concept at a time.
+3. After each piece, explain what the code does in plain Portuguese.
+4. End with **one checking question** for Clarisse. Wait for her answer before moving on.
+5. Write the decision in the README "Technical decisions" section, in her voice, and let her review it.
+
+Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
+
+## Decisions already made (do not change without asking)
+- **ChEMBL is the single source of truth for mechanism of action in v1.** Show every ChEMBL mechanism
+  record (paracetamol has 3); never drop, merge or add mechanisms. Label the section "Mecanismo segundo o ChEMBL".
+- **Always query ChEMBL by `parent_molecule_chembl_id`.** Records can sit under a salt or another form
+  (losartan → LOSARTAN POTASSIUM; dipirona → DIPYRONE, parent METAMIZOLE).
+- **Source hierarchy:** curated databases first, peer-reviewed literature second, general web never alone.
+- **"Tissue enhanced" (HPA) is not "where the drug acts".** Never write it that way.
+- **Adverse effects in three separate layers:** label (established), off-target × tissue (hypothesis),
+  FAERS (reports, never causation).
+- **A failing source becomes a warning, not a crash.**
+- **v1 = the 20 drugs in `data/drugs.json`.** No on-demand drugs, no doses, no DrugBank (license).
+
+## Technical notes
+- All HTTP goes through `bula.http.Fetcher` (`HttpFetcher` in production, `FakeFetcher` in tests).
+  Never call httpx directly from a source client.
+- Tests run offline from real recorded responses in `tests/fixtures/` (edits documented in its README).
+  When adding a source, record a real response first, then write the client and the test.
+- `scripts/check_sources.py` hits the live APIs (no cache). Run it after changing a client.
+- Open Targets (GraphQL, POST only) is written but **not validated live**: off by default in `collect`.
+- Anthropic Python SDK for the writing step. Model from env var `MODEL`. `response.content` is a list
+  of blocks: read them by `block.type`, never assume `content[0]` is text.
+
+## Safety rules (never break these)
+- **Never read, print, edit or commit `.env`.** `.env.example` keeps placeholders only.
+- Never commit `.venv/`, `.vscode/`, `.cache/`, `out/` or anything with credentials.
+- **Ask before pushing to `main`**, before deleting files, and before adding a new dependency.
+- API keys go in the cloud environment's **network secrets**, never in plain environment variables or files.
+- Be polite with public APIs: keep the cache on, no parallel hammering.
+
+## Git
+- Small, frequent commits, one idea per commit, imperative English messages
+  (e.g. `Add Reactome pathways client`). The history is part of the portfolio.
+- Never commit straight to `main`. Work on a branch per task and open a pull request;
+  Clarisse reviews and merges it on GitHub. The PR history shows her review of every change.
+- Remote: `origin` = github.com/clarisse-lima/bula-cientifica (public).
+- The first commit (data layer) was written by Claude in a claude.ai chat, outside Claude Code.
+
+## Roadmap (update the checkboxes as we go)
+- [x] Validate sources with losartan (ChEMBL, AlphaFold, Reactome, HPA, openFDA)
+- [x] Data layer: source clients, Fact model, `collect`, offline tests, live smoke script
+- [ ] Run `pytest` and `scripts/check_sources.py` in the cloud session; fix drug names that fail
+- [ ] Validate Open Targets live and turn it on
+- [ ] HPA full tissue profile (consensus table) for the body map
+- [ ] Collect all 20 drugs; review warnings with Clarisse
+- [ ] Writing step: prompt + structured output with fact citations (core)
+- [ ] Validation step: reject uncited / unsupported sentences (core)
+- [ ] Eval: gold set for 20 drugs + metrics in the README (core)
+- [ ] Interactions: FDA CYP substrates/inhibitors table
+- [ ] Frontend: Mol* viewer, body map, Reactome diagram
+- [ ] Deploy with a live link
+- [ ] README complete: demo GIF, architecture diagram, technical decisions, eval results, limitations

@@ -1,0 +1,53 @@
+{
+ "drug_indications": [
+  {
+   "efo_id": "EFO:0000537",
+   "efo_term": "hypertension",
+   "max_phase_for_ind": "4.0",
+   "mesh_heading": "Hypertension",
+   "mesh_id": "D006973"
+  },
+  {
+   "efo_id": "HP:0000093",
+   "efo_term": "Proteinuria",
+   "max_phase_for_ind": "4.0",
+   "mesh_heading": "Proteinuria",
+   "mesh_id": "D011507"
+  },
+  {
+   "efo_id": "EFO:0000319",
+   "efo_term": "cardiovascular disease",
+   "max_phase_for_ind": "4.0",
+   "mesh_heading": "Cardiovascular Diseases",
+   "mesh_id": "D002318"
+  },
+  {
+   "efo_id": "EFO:0003086",
+   "efo_term": "kidney disease",
+   "max_phase_for_ind": "4.0",
+   "mesh_heading": "Kidney Diseases",
+   "mesh_id": "D007674"
+  },
+  {
+   "efo_id": "EFO:0000712",
+   "efo_term": "stroke",
+   "max_phase_for_ind": "4.0",
+   "mesh_heading": "Stroke",
+   "mesh_id": "D020521"
+  },
+  {
+   "efo_id": "EFO:0003884",
+   "efo_term": "chronic kidney disease",
+   "max_phase_for_ind": "4.0",
+   "mesh_heading": "Kidney Failure, Chronic",
+   "mesh_id": "D007676"
+  }
+ ],
+ "page_meta": {
+  "limit": 20,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total_count": 6
+ }
+}

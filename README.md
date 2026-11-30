@@ -1,0 +1,50 @@
+# bula-cientifica
+
+An interactive scientific drug leaflet. For each medicine: how it works, from the molecule to the
+body, in text and visuals, with every claim linked to its source.
+
+> Status: **data layer (step 1 of 5)**. Collects sourced facts about a drug from open databases.
+> Text generation, evals and the visual page come next. Educational project: not medical advice.
+
+## How it works
+
+```
+fetch  ->  normalize into facts  ->  write text from facts only  ->  validate citations  ->  render
+(done)          (done)                    (next)                       (next)              (next)
+```
+
+Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:220`) and a link.
+The writing step may only use facts, and every sentence must cite them.
+
+| What | Source |
+|-|-|
+| Mechanism of action, targets, indications | ChEMBL (single source of truth for mechanism in v1) |
+| 3D structure of the target, with confidence | AlphaFold DB |
+| Pathways | Reactome |
+| Tissue expression | Human Protein Atlas |
+| Label: adverse reactions, interactions, boxed warnings | openFDA |
+| Target–disease evidence | Open Targets (pending live validation) |
+
+## Run it locally (Windows / PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+
+pytest                                  # offline tests with recorded responses
+python scripts/check_sources.py         # live check: do the APIs still answer as expected?
+python -m bula.collect losartana        # collect facts -> out/losartana.facts.json
+```
+
+## Technical decisions
+
+- **Compile, don't chat.** Pages are generated in batch and reviewed, not answered live.
+- **ChEMBL is the single source of truth for mechanism of action (v1).** Consistent pages and an
+  automatic eval. Trade-off: ChEMBL can lag behind the literature; the section says "according to ChEMBL".
+- **Always query ChEMBL by parent molecule.** Mechanisms can be recorded under a salt or another form
+  (losartan → losartan potassium; dipirona → dipyrone, parent metamizole).
+- **A failing source becomes a warning, not a crash.** A page with a known gap is still useful.
+- **Injected fetcher.** One place for timeouts, retries (5xx/429) and the disk cache; tests run offline.
+- **"Tissue enhanced" is not "where the drug acts".** AGTR1 is enhanced in liver and placenta, but
+  losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two.

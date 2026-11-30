@@ -1,0 +1,42 @@
+[
+ {
+  "dbId": 375276,
+  "displayName": "Peptide ligand-binding receptors",
+  "stId": "R-HSA-375276",
+  "isInDisease": false,
+  "isInferred": false,
+  "speciesName": "Homo sapiens",
+  "hasDiagram": false,
+  "schemaClass": "Pathway"
+ },
+ {
+  "dbId": 416476,
+  "displayName": "G alpha (q) signalling events",
+  "stId": "R-HSA-416476",
+  "isInDisease": false,
+  "isInferred": false,
+  "speciesName": "Homo sapiens",
+  "hasDiagram": true,
+  "schemaClass": "Pathway"
+ },
+ {
+  "dbId": 8856825,
+  "displayName": "Cargo recognition for clathrin-mediated endocytosis",
+  "stId": "R-HSA-8856825",
+  "isInDisease": false,
+  "isInferred": false,
+  "speciesName": "Homo sapiens",
+  "hasDiagram": true,
+  "schemaClass": "Pathway"
+ },
+ {
+  "dbId": 8856828,
+  "displayName": "Clathrin-mediated endocytosis",
+  "stId": "R-HSA-8856828",
+  "isInDisease": false,
+  "isInferred": false,
+  "speciesName": "Homo sapiens",
+  "hasDiagram": true,
+  "schemaClass": "Pathway"
+ }
+]

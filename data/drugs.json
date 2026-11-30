@@ -1,0 +1,25 @@
+{
+  "_about": "v1 drug set. pt = Brazilian name; chembl_name = ChEMBL preferred name; fda_name = name used on US labels (null = not approved in the US). Validate every row with scripts/check_sources.py before trusting it.",
+  "drugs": [
+    {"pt": "losartana", "chembl_name": "LOSARTAN", "fda_name": "losartan"},
+    {"pt": "enalapril", "chembl_name": "ENALAPRIL", "fda_name": "enalapril", "notes": "prodrug: active form is enalaprilat"},
+    {"pt": "anlodipino", "chembl_name": "AMLODIPINE", "fda_name": "amlodipine"},
+    {"pt": "atorvastatina", "chembl_name": "ATORVASTATIN", "fda_name": "atorvastatin"},
+    {"pt": "sinvastatina", "chembl_name": "SIMVASTATIN", "fda_name": "simvastatin", "notes": "prodrug (lactone)"},
+    {"pt": "metformina", "chembl_name": "METFORMIN", "fda_name": "metformin"},
+    {"pt": "omeprazol", "chembl_name": "OMEPRAZOLE", "fda_name": "omeprazole", "notes": "prodrug activated in acid"},
+    {"pt": "clopidogrel", "chembl_name": "CLOPIDOGREL", "fda_name": "clopidogrel", "notes": "prodrug activated by CYP2C19"},
+    {"pt": "varfarina", "chembl_name": "WARFARIN", "fda_name": "warfarin"},
+    {"pt": "ibuprofeno", "chembl_name": "IBUPROFEN", "fda_name": "ibuprofen"},
+    {"pt": "dipirona", "chembl_name": "METAMIZOLE", "fda_name": null, "notes": "not approved in the US: no FDA label"},
+    {"pt": "paracetamol", "chembl_name": "ACETAMINOPHEN", "fda_name": "acetaminophen", "notes": "3 mechanism records in ChEMBL"},
+    {"pt": "amoxicilina", "chembl_name": "AMOXICILLIN", "fda_name": "amoxicillin", "notes": "bacterial targets"},
+    {"pt": "claritromicina", "chembl_name": "CLARITHROMYCIN", "fda_name": "clarithromycin", "notes": "bacterial target (ribosome)"},
+    {"pt": "sertralina", "chembl_name": "SERTRALINE", "fda_name": "sertraline"},
+    {"pt": "fluoxetina", "chembl_name": "FLUOXETINE", "fda_name": "fluoxetine"},
+    {"pt": "loratadina", "chembl_name": "LORATADINE", "fda_name": "loratadine"},
+    {"pt": "salbutamol", "chembl_name": "ALBUTEROL", "fda_name": "albuterol", "notes": "USAN name albuterol"},
+    {"pt": "levotiroxina", "chembl_name": "LEVOTHYROXINE", "fda_name": "levothyroxine", "notes": "hormone replacement"},
+    {"pt": "prednisona", "chembl_name": "PREDNISONE", "fda_name": "prednisone", "notes": "prodrug: active form is prednisolone"}
+  ]
+}
