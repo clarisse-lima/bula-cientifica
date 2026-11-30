@@ -48,3 +48,10 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
 - **Injected fetcher.** One place for timeouts, retries (5xx/429) and the disk cache; tests run offline.
 - **"Tissue enhanced" is not "where the drug acts".** AGTR1 is enhanced in liver and placenta, but
   losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two.
+- **Open Targets indications are matched through the ontology mapping, and both names are shown.**
+  ChEMBL still records indications with EFO IDs (hypertension = EFO:0000537), but Open Targets moved
+  most diseases to MONDO (hypertensive disorder = MONDO_0005044), so a plain ID comparison found nothing.
+  I match by the same ID first, then by the old ID that the MONDO record keeps (`obsoleteTerms`), then
+  by EFO or MeSH cross-references, and keep only the best match. The two names are not always the same
+  concept to a pharmacist ("hypertension" vs "hypertensive disorder"), so the page shows both and says
+  the link comes from an ontology mapping.

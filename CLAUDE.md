@@ -74,7 +74,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - Tests run offline from real recorded responses in `tests/fixtures/` (edits documented in its README).
   When adding a source, record a real response first, then write the client and the test.
 - `scripts/check_sources.py` hits the live APIs (no cache). Run it after changing a client.
-- Open Targets (GraphQL, POST only) is written but **not validated live**: off by default in `collect`.
+- Open Targets (GraphQL, POST only) is validated live and on in `collect`. ChEMBL indications use EFO IDs,
+  Open Targets uses MONDO: match through `obsoleteTerms` / `dbXRefs` and show both disease names.
 - Anthropic Python SDK for the writing step. Model from env var `MODEL`. `response.content` is a list
   of blocks: read them by `block.type`, never assume `content[0]` is text.
 
@@ -96,8 +97,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 ## Roadmap (update the checkboxes as we go)
 - [x] Validate sources with losartan (ChEMBL, AlphaFold, Reactome, HPA, openFDA)
 - [x] Data layer: source clients, Fact model, `collect`, offline tests, live smoke script
-- [ ] Run `pytest` and `scripts/check_sources.py` in the cloud session; fix drug names that fail
-- [ ] Validate Open Targets live and turn it on
+- [x] Run `pytest` and `scripts/check_sources.py` in the cloud session; fix drug names that fail
+- [x] Validate Open Targets live and turn it on
 - [ ] HPA full tissue profile (consensus table) for the body map
 - [ ] Collect all 20 drugs; review warnings with Clarisse
 - [ ] Writing step: prompt + structured output with fact citations (core)

@@ -6,7 +6,8 @@
 Running in parallel with lead-agent (lead-agent stays the priority).
 - Done: data layer (steps 1–2): source clients with cache and retries, Fact model, `collect` for one drug,
   24 offline tests with recorded responses, live smoke script `scripts/check_sources.py`.
-- Next for Clarisse: run `pytest` and `scripts/check_sources.py` on her machine; fix the drug names that fail.
+- Checked in the cloud session: 26 tests pass, all 20 drug names resolve in ChEMBL, every source answers live
+  (27/27 in `scripts/check_sources.py`). Open Targets fixed (EFO → MONDO) and turned on.
 - Then: step 3 (writing from facts, prompts) and evals — core work, done by Clarisse with explanations.
 
 ## Problem
@@ -66,7 +67,7 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
 | Reactome | OK. 4 pathways incl. "G alpha (q) signalling events" |
 | Human Protein Atlas | OK, but see edge case "tissue enhanced" below |
 | openFDA labels | OK. Phrase search matches salts; sort by date works; combination labels appear (filtered out) |
-| Open Targets | GET → HTTP 500; GraphQL needs POST. Client written, **not yet validated live** (off by default) |
+| Open Targets | GET → HTTP 500; GraphQL needs POST. Validated live 30/11/2026 after fixing the EFO → MONDO ID mismatch (see edge cases); on in `collect` |
 
 ## v1 drug set (20, chosen to interact with each other)
 losartana, enalapril, anlodipino, atorvastatina, sinvastatina, metformina, omeprazol, clopidogrel,
@@ -106,6 +107,9 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
 - **Name mismatch** PT ↔ EN and salts (losartana potássica → losartan potassium; salbutamol → ALBUTEROL;
   paracetamol → ACETAMINOPHEN)
 - **Combination products** (one brand, several active ingredients)
+- **Disease IDs differ between ChEMBL and Open Targets** (checked 30/11/2026): ChEMBL indications use EFO
+  (hypertension EFO:0000537), Open Targets uses MONDO (hypertensive disorder MONDO_0005044). Match through the
+  MONDO record's `obsoleteTerms` / `dbXRefs`; the page shows both names and says the link is an ontology mapping
 - **Low-confidence regions** of the AlphaFold model: show the confidence, never hide it
 - **Reports ≠ causation**: FAERS counts always labelled as reports
 
