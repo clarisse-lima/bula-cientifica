@@ -14,3 +14,4 @@ Edited by hand (documented here so nobody mistakes them for raw responses):
   trimmed to 6 rows: 4 losartan indications (hypertension, proteinuria, kidney disorder, chronic
   kidney disease) and 2 diseases that are *not* losartan indications (renal tubular dysgenesis,
   heart failure), to test that the filter leaves them out. `count` set to 6 so the client stops paging.
+- `hpa_AGTR1.json`: unedited. Re-recorded on 2026-11-30 with the 48 consensus tissue columns (`t_RNA_*`).

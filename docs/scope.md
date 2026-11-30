@@ -97,7 +97,8 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   show PubMed references first and label the rest
 - **"Tissue enhanced" ≠ "where the drug acts"** (checked 30/11/2026): HPA marks AGTR1 as enhanced in liver
   and placenta, while losartan acts on vessels, adrenal gland and kidney. The text must never turn this
-  field into "acts in the liver"; the body map needs the full expression profile (TODO: HPA consensus tissue table)
+  field into "acts in the liver". The body map uses the full consensus profile (48 tissues, nTPM), stored as a
+  separate fact, with HPA's own cutoff (nTPM ≥ 1 = detected) and no custom bands (decided 30/11/2026)
 - **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations): pick the most
   recent single-ingredient label with a mechanism section
 - **Prodrugs** (clopidogrel, enalapril, prednisona, sinvastatina, omeprazol, and losartana's active metabolite):

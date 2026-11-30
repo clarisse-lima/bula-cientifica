@@ -63,6 +63,7 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
   (losartan → LOSARTAN POTASSIUM; dipirona → DIPYRONE, parent METAMIZOLE).
 - **Source hierarchy:** curated databases first, peer-reviewed literature second, general web never alone.
 - **"Tissue enhanced" (HPA) is not "where the drug acts".** Never write it that way.
+- **Body map = HPA consensus nTPM, cutoff ≥ 1 nTPM = "detected"** (HPA's own). No custom low/medium/high bands.
 - **Adverse effects in three separate layers:** label (established), off-target × tissue (hypothesis),
   FAERS (reports, never causation).
 - **A failing source becomes a warning, not a crash.**
@@ -99,7 +100,7 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [x] Data layer: source clients, Fact model, `collect`, offline tests, live smoke script
 - [x] Run `pytest` and `scripts/check_sources.py` in the cloud session; fix drug names that fail
 - [x] Validate Open Targets live and turn it on
-- [ ] HPA full tissue profile (consensus table) for the body map
+- [x] HPA full tissue profile (consensus table) for the body map
 - [ ] Collect all 20 drugs; review warnings with Clarisse
 - [ ] Writing step: prompt + structured output with fact citations (core)
 - [ ] Validation step: reject uncited / unsupported sentences (core)

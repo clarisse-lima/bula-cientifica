@@ -48,6 +48,9 @@ def main() -> int:
         ("AlphaFold", lambda: alphafold.structure(fetcher, "P30556")),
         ("Reactome", lambda: reactome.pathways(fetcher, "P30556")),
         ("Human Protein Atlas", lambda: hpa.tissue_expression(fetcher, "AGTR1")),
+        ("Human Protein Atlas consensus (48 tissues)", lambda: [
+            f for f in hpa.tissue_expression(fetcher, "AGTR1")
+            if f.kind == "tissue_consensus" and len(f.data["ntpm_by_tissue"]) == len(hpa.TISSUES)]),
         ("openFDA label", lambda: openfda.label_sections(fetcher, "losartan")),
         ("Open Targets (POST GraphQL)", lambda: opentargets.associations_for_indications(
             fetcher, "ENSG00000144891", chembl.indications(fetcher, "CHEMBL191"))),
