@@ -61,9 +61,15 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
   drug works for that disease is circular, so it never counts as support.
 - Independent evidence types: genetic association, genetic literature, animal model, literature.
   "Literature" is automated text mining (Europe PMC) and is always labelled as such.
-- Each Open Targets fact keeps the two groups apart (`independent_evidence`, `clinical_evidence`) and says
-  whether the link has any independent evidence (`has_independent_evidence`). The overall Open Targets score
-  mixes both, so it is never used as support either.
+- Each Open Targets fact keeps the two groups apart (`independent_evidence`, `clinical_evidence`). The overall
+  Open Targets score mixes both, so it is never used as support either.
+- Three evidence levels per link (`evidence_level`), strongest present wins, no minimum score (above zero only
+  means "evidence of this type exists"):
+  - `genetic_experimental`: genetic association, genetic literature or animal model;
+  - `literature_only`: only literature; always shown with the note that it rests only on automated text mining;
+  - `clinical_only`: only clinical evidence; never presented as an explanation.
+  A link with none of these (only excluded or unclassified types) gets no level. On 30/11/2026, across the
+  20 drugs: 57 genetic/experimental, 245 literature only, 114 clinical only, 0 without a level.
 - `rna_expression` (seen in 5 links on 30/11/2026: ibuprofeno, metformina, prednisona, salbutamol) is left
   out for now: stored apart as `excluded_evidence`, it counts as neither independent nor clinical.
 - Any other evidence type is left unclassified and raises a warning in `collect`; the author decides.
@@ -137,7 +143,9 @@ Visible disclaimer. The gold set is reviewed by a pharmacist (the author).
 - Unsupported-claim rate (LLM judge + manual sample)
 - Tissue claims: no sentence presents "tissue enhanced" as "where the drug acts"
 - Circularity: no "why it works" sentence is supported only by Open Targets clinical evidence (or by the
-  overall score, which includes it); a link without independent evidence is never presented as an explanation
+  overall score, which includes it); a `clinical_only` link is never presented as an explanation
+- Evidence level wording: every sentence built on a `literature_only` link carries the text-mining note, and
+  no sentence presents a `literature_only` link with the strength of a `genetic_experimental` one
 - Cost and time per generated page
 All numbers in the README.
 
