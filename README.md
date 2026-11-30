@@ -54,4 +54,5 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   I match by the same ID first, then by the old ID that the MONDO record keeps (`obsoleteTerms`), then
   by EFO or MeSH cross-references, and keep only the best match. The two names are not always the same
   concept to a pharmacist ("hypertension" vs "hypertensive disorder"), so the page shows both and says
-  the link comes from an ontology mapping.
+  the link comes from an ontology mapping. There is one fact per (disease, ChEMBL indication) pair, so when two
+  indications map to the same disease each one keeps its own fact, and every citation points to one link.

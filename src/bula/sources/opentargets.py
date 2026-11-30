@@ -10,7 +10,9 @@ and in `dbXRefs`, so an indication is matched in this order, keeping only the be
     1. same ID              2. old ID in obsoleteTerms
     3. EFO in dbXRefs       4. MeSH in dbXRefs
 Each fact keeps both names and both IDs, so the page can show that the link was made by an
-ontology mapping (decision 30/11/2026: show both names).
+ontology mapping (decision 30/11/2026: show both names). There is one fact per (disease, ChEMBL
+indication) pair, ID `opentargets:<ensembl>:<disease>:<indication>`, so two indications that map to
+the same disease never overwrite each other.
 """
 
 from __future__ import annotations
@@ -44,6 +46,12 @@ def _norm(term_id: str) -> str:
     """'EFO:0000537' and 'EFO_0000537' -> 'EFO_0000537'; 'MESH:D006973' -> 'MESH_D006973'."""
     prefix, _, local = term_id.replace(":", "_").partition("_")
     return f"{prefix.upper()}_{local}"
+
+
+def _indication_key(indication: Fact) -> str:
+    """The ChEMBL indication's ID in Open Targets form: 'EFO_0000537', or 'MESH_D006973' if no EFO."""
+    efo = indication.data.get("efo_id")
+    return _norm(efo) if efo else f"MESH_{indication.data.get('mesh_id')}"
 
 
 def _all_rows(fetcher: Fetcher, ensembl_id: str) -> tuple[str, list[dict]] | None:
@@ -99,7 +107,9 @@ def associations_for_indications(
             if MATCH_TIERS.index(tier) != best:
                 continue
             disease = row["disease"]
-            fact_id = f"opentargets:{ensembl_id}:{disease['id']}"
+            # One fact per (disease, ChEMBL indication) pair: when two indications map to the same
+            # disease, each keeps its own fact, so every citation points to exactly one link.
+            fact_id = f"opentargets:{ensembl_id}:{disease['id']}:{_indication_key(indication)}"
             facts.setdefault(fact_id, Fact(
                 id=fact_id,
                 source="opentargets",

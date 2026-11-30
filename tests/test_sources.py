@@ -130,6 +130,9 @@ def test_opentargets_maps_chembl_efo_indications_to_mondo(losartan_fetcher):
     # Associated with AGTR1 but not an approved indication of losartan: left out.
     assert "MONDO_0017609" not in by_disease and "MONDO_0005252" not in by_disease
     assert losartan_fetcher.calls[-1][0] == "POST"
+    ids = [f.id for f in facts]
+    assert "opentargets:ENSG00000144891:MONDO_0005044:EFO_0000537" in ids
+    assert len(ids) == len(set(ids))
 
 
 def test_opentargets_keeps_only_the_best_match_tier():
@@ -169,3 +172,23 @@ def test_opentargets_reads_every_page():
     fetcher = PagedFetcher()
     opentargets.associations_for_indications(fetcher, "ENSG00000144891", [])
     assert fetcher.indexes == [0, 1]
+
+
+def test_opentargets_two_indications_on_one_disease_keep_both_links():
+    def indication(efo, term):
+        return Fact(id=f"chembl:indication:X:{efo}", source="chembl", kind="indication", url="u",
+                    data={"term": term, "efo_id": efo, "mesh_id": None})
+
+    merged = {"disease": {"id": "MONDO_1", "name": "merged disease",
+                          "obsoleteTerms": ["EFO_0000001", "EFO_0000002"], "dbXRefs": []},
+              "score": 0.6, "datatypeScores": []}
+    response = {"data": {"target": {"approvedSymbol": "G",
+                                    "associatedDiseases": {"count": 1, "rows": [merged]}}}}
+    indications = [indication("EFO:0000001", "first"), indication("EFO:0000002", "second")]
+
+    for order in (indications, indications[::-1]):
+        facts = opentargets.associations_for_indications(
+            FakeFetcher({opentargets.API: response}), "ENSG1", order)
+        assert sorted(f.data["chembl_indication"] for f in facts) == ["first", "second"]
+        assert sorted(f.id for f in facts) == ["opentargets:ENSG1:MONDO_1:EFO_0000001",
+                                               "opentargets:ENSG1:MONDO_1:EFO_0000002"]
