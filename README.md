@@ -23,7 +23,7 @@ The writing step may only use facts, and every sentence must cite them.
 | Pathways | Reactome |
 | Tissue expression | Human Protein Atlas |
 | Label: adverse reactions, interactions, boxed warnings | openFDA |
-| Target–disease evidence | Open Targets (pending live validation) |
+| Target–disease evidence | Open Targets |
 
 ## Run it locally (Windows / PowerShell)
 
@@ -61,3 +61,10 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   concept to a pharmacist ("hypertension" vs "hypertensive disorder"), so the page shows both and says
   the link comes from an ontology mapping. There is one fact per (disease, ChEMBL indication) pair, so when two
   indications map to the same disease each one keeps its own fact, and every citation points to one link.
+- **"Why it works" never leans on clinical evidence.** In Open Targets, "clinical" evidence comes from
+  drugs already used for the disease, so citing it to explain why a drug works for that disease is
+  circular: it is the conclusion used as the proof. I count as independent only genetic association,
+  genetic literature, animal model and literature, and I label literature as what it is in Open Targets:
+  automated text mining, not a curated review. Each fact keeps the two groups apart and says whether the
+  link has any independent evidence. I do not classify new evidence types by default: if Open Targets
+  returns another one, `collect` warns and I decide.

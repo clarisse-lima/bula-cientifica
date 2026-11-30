@@ -56,6 +56,17 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
   other pathways). Mitigation: the section is labelled "Mecanismo segundo o ChEMBL", with a link to the record.
 - v2: mechanisms proposed in the literature but absent from ChEMBL, shown separately as "under discussion".
 
+### Decision (30/11/2026): "why it works" uses only independent evidence from Open Targets
+- Open Targets "clinical" evidence comes from drugs already used for the disease. Using it to explain why a
+  drug works for that disease is circular, so it never counts as support.
+- Independent evidence types: genetic association, genetic literature, animal model, literature.
+  "Literature" is automated text mining (Europe PMC) and is always labelled as such.
+- Each Open Targets fact keeps the two groups apart (`independent_evidence`, `clinical_evidence`) and says
+  whether the link has any independent evidence (`has_independent_evidence`). The overall Open Targets score
+  mixes both, so it is never used as support either.
+- Any other evidence type is left unclassified and raises a warning in `collect`; the author decides.
+  Seen on 30/11/2026 and still undecided: `rna_expression` (5 links: ibuprofeno, metformina, prednisona, salbutamol).
+
 ## Source validation (losartan, 30/11/2026)
 | Source | Result |
 |-|-|
@@ -124,6 +135,8 @@ Visible disclaimer. The gold set is reviewed by a pharmacist (the author).
 - Citation coverage: % of sentences with a valid source
 - Unsupported-claim rate (LLM judge + manual sample)
 - Tissue claims: no sentence presents "tissue enhanced" as "where the drug acts"
+- Circularity: no "why it works" sentence is supported only by Open Targets clinical evidence (or by the
+  overall score, which includes it); a link without independent evidence is never presented as an explanation
 - Cost and time per generated page
 All numbers in the README.
 
