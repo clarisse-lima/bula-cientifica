@@ -8,7 +8,8 @@ not "where the drug acts". The page must not turn this field into "the drug acts
 So one request returns two separate facts, which the text cites separately:
 - `hpa:<ensembl>:tissue`: HPA's classification (specificity, distribution, enhanced tissues);
 - `hpa:<ensembl>:tissue_consensus`: the measured consensus RNA level (nTPM) in every one of the
-  48 tissues, which is what the body map draws. Raw numbers only: no "high/low" labels here.
+  48 tissues, which is what the body map draws. The only classification is HPA's own cutoff
+  (nTPM >= 1 = "detected"; decision 30/11/2026); no "high/low" bands.
 """
 
 from __future__ import annotations
@@ -86,6 +87,8 @@ def tissue_expression(fetcher: Fetcher, gene_symbol: str) -> list[Fact]:
                 "ensembl_id": ensembl,
                 "ntpm_by_tissue": profile,
                 "hpa_detection_cutoff_ntpm": HPA_DETECTION_CUTOFF_NTPM,
+                "detected_tissues": sorted(
+                    tissue for tissue, ntpm in profile.items() if ntpm >= HPA_DETECTION_CUTOFF_NTPM),
                 "note": "RNA level of the target gene in each tissue. Expression shows where the drug "
                         "could act, not where it does.",
             },

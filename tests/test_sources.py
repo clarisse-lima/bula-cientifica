@@ -113,6 +113,14 @@ def test_hpa_consensus_profile_is_a_separate_fact_with_every_tissue():
     assert profile["adrenal gland"] == 34.1
     assert profile["blood vessel"] == 11.4
     assert profile["bone marrow"] == 0.0
+
+    # HPA's own cutoff, nTPM >= 1 = detected: the body map paints exactly these tissues.
+    detected = consensus.data["detected_tissues"]
+    assert {"kidney", "adrenal gland", "blood vessel", "liver", "placenta"} <= set(detected)
+    assert "bone marrow" not in detected and "cerebral cortex" not in detected  # 0.0 and 0.1
+    assert "appendix" in detected and "duodenum" not in detected  # 1.7 and 0.8: either side of 1
+    assert all(profile[t] >= 1.0 for t in detected)
+    assert len(detected) == sum(1 for v in profile.values() if v >= 1.0)
     assert fetcher.calls[0][2]["columns"].endswith("t_RNA_vagina")
 
 
