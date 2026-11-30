@@ -3,8 +3,14 @@
 Used for "why this drug fits its indication": drug -> target (ChEMBL) -> disease (Open Targets).
 The API is GraphQL and only accepts POST (a GET attempt returned HTTP 500 in the first check).
 
-STATUS: not yet validated against the live API. Run `python scripts/check_sources.py` first;
-until it passes, `collect` keeps this source off by default.
+Disease IDs do not line up directly. ChEMBL still writes indications with EFO IDs
+(hypertension = EFO:0000537), while Open Targets moved most diseases to MONDO
+(hypertensive disorder = MONDO_0005044). The MONDO record keeps the old ID in `obsoleteTerms`
+and in `dbXRefs`, so an indication is matched in this order, keeping only the best tier:
+    1. same ID              2. old ID in obsoleteTerms
+    3. EFO in dbXRefs       4. MeSH in dbXRefs
+Each fact keeps both names and both IDs, so the page can show that the link was made by an
+ontology mapping (decision 30/11/2026: show both names).
 """
 
 from __future__ import annotations
@@ -13,14 +19,16 @@ from bula.http import Fetcher
 from bula.models import Fact
 
 API = "https://api.platform.opentargets.org/api/v4/graphql"
+PAGE_SIZE = 500
 
 QUERY = """
-query TargetDiseases($ensemblId: String!, $size: Int!) {
+query TargetDiseases($ensemblId: String!, $index: Int!, $size: Int!) {
   target(ensemblId: $ensemblId) {
     approvedSymbol
-    associatedDiseases(page: {index: 0, size: $size}) {
+    associatedDiseases(page: {index: $index, size: $size}) {
+      count
       rows {
-        disease { id name }
+        disease { id name obsoleteTerms dbXRefs }
         score
         datatypeScores { id score }
       }
@@ -29,39 +37,84 @@ query TargetDiseases($ensemblId: String!, $size: Int!) {
 }
 """
 
+MATCH_TIERS = ("same_id", "obsolete_term", "efo_cross_reference", "mesh_cross_reference")
 
-def _ot_id(term_id: str) -> str:
-    """ChEMBL writes 'EFO:0000537'; Open Targets writes 'EFO_0000537'."""
-    return term_id.replace(":", "_")
+
+def _norm(term_id: str) -> str:
+    """'EFO:0000537' and 'EFO_0000537' -> 'EFO_0000537'; 'MESH:D006973' -> 'MESH_D006973'."""
+    prefix, _, local = term_id.replace(":", "_").partition("_")
+    return f"{prefix.upper()}_{local}"
+
+
+def _all_rows(fetcher: Fetcher, ensembl_id: str) -> tuple[str, list[dict]] | None:
+    """Every associated disease, page by page (AGTR1 alone has more than 1,400)."""
+    rows: list[dict] = []
+    symbol = None
+    index = 0
+    while True:
+        variables = {"ensemblId": ensembl_id, "index": index, "size": PAGE_SIZE}
+        data = fetcher.post_json(API, {"query": QUERY, "variables": variables})
+        target = ((data or {}).get("data") or {}).get("target")
+        if not target:
+            return None
+        symbol = target["approvedSymbol"]
+        page = target["associatedDiseases"]
+        rows.extend(page["rows"])
+        if len(page["rows"]) < PAGE_SIZE or len(rows) >= page["count"]:
+            return symbol, rows
+        index += 1
+
+
+def _match_tier(indication: Fact, disease: dict) -> str | None:
+    efo = indication.data.get("efo_id")
+    mesh = indication.data.get("mesh_id")
+    xrefs = {_norm(x) for x in disease.get("dbXRefs") or []}
+    if efo and _norm(efo) == disease["id"]:
+        return "same_id"
+    if efo and _norm(efo) in {_norm(x) for x in disease.get("obsoleteTerms") or []}:
+        return "obsolete_term"
+    if efo and _norm(efo).startswith("EFO_") and _norm(efo) in xrefs:
+        return "efo_cross_reference"
+    if mesh and f"MESH_{mesh}" in xrefs:
+        return "mesh_cross_reference"
+    return None
 
 
 def associations_for_indications(
-    fetcher: Fetcher, ensembl_id: str, indication_ids: list[str], size: int = 500
+    fetcher: Fetcher, ensembl_id: str, indications: list[Fact]
 ) -> list[Fact]:
-    data = fetcher.post_json(API, {"query": QUERY, "variables": {"ensemblId": ensembl_id, "size": size}})
-    target = ((data or {}).get("data") or {}).get("target")
-    if not target:
+    """Target-disease evidence, only for the drug's approved indications (ChEMBL indication facts)."""
+    found = _all_rows(fetcher, ensembl_id)
+    if not found:
         return []
+    symbol, rows = found
 
-    wanted = {_ot_id(term) for term in indication_ids if term}
-    facts = []
-    for row in target["associatedDiseases"]["rows"]:
-        disease = row["disease"]
-        if disease["id"] not in wanted:
+    facts: dict[str, Fact] = {}
+    for indication in indications:
+        matches = [(tier, row) for row in rows if (tier := _match_tier(indication, row["disease"]))]
+        if not matches:
             continue
-        facts.append(
-            Fact(
-                id=f"opentargets:{ensembl_id}:{disease['id']}",
+        best = min(MATCH_TIERS.index(tier) for tier, _ in matches)
+        for tier, row in matches:
+            if MATCH_TIERS.index(tier) != best:
+                continue
+            disease = row["disease"]
+            fact_id = f"opentargets:{ensembl_id}:{disease['id']}"
+            facts.setdefault(fact_id, Fact(
+                id=fact_id,
                 source="opentargets",
                 kind="target_disease_evidence",
                 url=f"https://platform.opentargets.org/evidence/{ensembl_id}/{disease['id']}",
                 data={
-                    "gene": target["approvedSymbol"],
+                    "gene": symbol,
                     "disease": disease["name"],
                     "disease_id": disease["id"],
+                    "chembl_indication": indication.data.get("term"),
+                    "chembl_indication_id": indication.data.get("efo_id") or indication.data.get("mesh_id"),
+                    "chembl_indication_fact_id": indication.id,
+                    "matched_via": tier,
                     "overall_score": row["score"],
                     "scores_by_evidence_type": {item["id"]: item["score"] for item in row["datatypeScores"]},
                 },
-            )
-        )
-    return facts
+            ))
+    return list(facts.values())

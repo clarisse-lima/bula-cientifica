@@ -1,0 +1,208 @@
+{
+ "data": {
+  "target": {
+   "approvedSymbol": "AGTR1",
+   "associatedDiseases": {
+    "count": 6,
+    "rows": [
+     {
+      "disease": {
+       "id": "MONDO_0017609",
+       "name": "renal tubular dysgenesis",
+       "obsoleteTerms": [],
+       "dbXRefs": [
+        "GARD:0000379",
+        "MEDGEN:82738",
+        "Orphanet:3033",
+        "SCTID:702397002",
+        "UMLS:C0266313",
+        "icd11.foundation:191424358"
+       ]
+      },
+      "score": 0.7499717923935151,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.046016983985879646
+       },
+       {
+        "id": "animal_model",
+        "score": 0.24992035089813744
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.7832825086092766
+       },
+       {
+        "id": "genetic_literature",
+        "score": 0.856840549716722
+       }
+      ]
+     },
+     {
+      "disease": {
+       "id": "MONDO_0005044",
+       "name": "hypertensive disorder",
+       "obsoleteTerms": [
+        "HP_0000822",
+        "EFO_0000537"
+       ],
+       "dbXRefs": [
+        "DOID:10763",
+        "EFO:0000537",
+        "HP:0000822",
+        "ICD10CM:I10-I16",
+        "ICD10CM:I15",
+        "ICD9:401-405",
+        "ICD9:997.91",
+        "MEDGEN:6969",
+        "MESH:D006973",
+        "NCIT:C3117",
+        "SCTID:38341003",
+        "UMLS:C0020538"
+       ]
+      },
+      "score": 0.7411822242334779,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.8938250679431009
+       },
+       {
+        "id": "animal_model",
+        "score": 0.8282853543352808
+       },
+       {
+        "id": "clinical",
+        "score": 0.9989937581283704
+       },
+       {
+        "id": "genetic_literature",
+        "score": 0.7599134970145264
+       }
+      ]
+     },
+     {
+      "disease": {
+       "id": "MONDO_0005252",
+       "name": "heart failure",
+       "obsoleteTerms": [
+        "EFO_0003144"
+       ],
+       "dbXRefs": [
+        "EFO:0003144",
+        "ICD10CM:I50",
+        "ICD10WHO:I50",
+        "ICD9:428",
+        "ICD9:428.9",
+        "MEDGEN:6749",
+        "MESH:D006333",
+        "NCIT:C50577",
+        "SCTID:84114007",
+        "UMLS:C0018801",
+        "icd11.foundation:1458683894"
+       ]
+      },
+      "score": 0.6191484816875527,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.5740564075048687
+       },
+       {
+        "id": "clinical",
+        "score": 0.9897494181361176
+       }
+      ]
+     },
+     {
+      "disease": {
+       "id": "MONDO_0005240",
+       "name": "kidney disorder",
+       "obsoleteTerms": [
+        "EFO_0003086"
+       ],
+       "dbXRefs": [
+        "DOID:557",
+        "EFO:0003086",
+        "ICD9:583.81",
+        "MEDGEN:9635",
+        "MESH:D007674",
+        "NCIT:C3149",
+        "SCTID:90708001",
+        "UMLS:C0022658"
+       ]
+      },
+      "score": 0.6070454842274432,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.20959869772748793
+       },
+       {
+        "id": "clinical",
+        "score": 0.9880637918212443
+       }
+      ]
+     },
+     {
+      "disease": {
+       "id": "MONDO_0005300",
+       "name": "chronic kidney disease",
+       "obsoleteTerms": [
+        "EFO_0003884"
+       ],
+       "dbXRefs": [
+        "DOID:784",
+        "EFO:0003884",
+        "ICD10CM:N18",
+        "ICD10CM:N18.9",
+        "ICD10WHO:N18",
+        "ICD9:585",
+        "MEDGEN:473458",
+        "MESH:D007676",
+        "NANDO:2100008",
+        "NANDO:2100023",
+        "NCIT:C80078",
+        "SCTID:709044004",
+        "UMLS:C1561643",
+        "icd11.foundation:412389819"
+       ]
+      },
+      "score": 0.5782582799276009,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.6695405118455281
+       },
+       {
+        "id": "clinical",
+        "score": 0.9177139359438152
+       }
+      ]
+     },
+     {
+      "disease": {
+       "id": "HP_0000093",
+       "name": "Proteinuria",
+       "obsoleteTerms": [],
+       "dbXRefs": [
+        "ICD10:O13",
+        "ICD10:R80",
+        "SNOMEDCT_US:29738008",
+        "UMLS:C0033687"
+       ]
+      },
+      "score": 0.5661375859457011,
+      "datatypeScores": [
+       {
+        "id": "clinical",
+        "score": 0.9312533402977559
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
