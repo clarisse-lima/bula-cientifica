@@ -236,7 +236,8 @@ def test_opentargets_separates_independent_from_clinical_evidence(losartan_fetch
 
     # Hypertension: independent evidence (literature, animal model, genetic literature) + clinical.
     hypertension = by_disease["MONDO_0005044"]
-    assert hypertension["has_independent_evidence"] is True
+    assert hypertension["evidence_level"] == "genetic_experimental"  # animal model, genetic literature
+    assert hypertension["evidence_level_note"] is None
     assert {e["type"] for e in hypertension["independent_evidence"]} == {
         "literature", "animal_model", "genetic_literature"}
     assert hypertension["clinical_evidence"] == {"clinical": pytest.approx(0.999, abs=1e-3)}
@@ -250,7 +251,12 @@ def test_opentargets_separates_independent_from_clinical_evidence(losartan_fetch
 
     # Proteinuria: only clinical evidence -> circular, no independent support.
     proteinuria = by_disease["HP_0000093"]
-    assert proteinuria["has_independent_evidence"] is False
+    assert proteinuria["evidence_level"] == "clinical_only"
+
+    # Kidney disorder: literature (text mining) + clinical -> literature only, with the warning note.
+    kidney = by_disease["MONDO_0005240"]
+    assert kidney["evidence_level"] == "literature_only"
+    assert "automated text mining" in kidney["evidence_level_note"]
     assert proteinuria["independent_evidence"] == []
     assert set(proteinuria["clinical_evidence"]) == {"clinical"}
 
@@ -269,16 +275,28 @@ def test_opentargets_unknown_evidence_type_is_left_unclassified():
     # Not guessed: neither independent nor clinical, and it does not count as independent support.
     assert fact.data["unclassified_evidence"] == {"new_type": 0.3}
     assert fact.data["independent_evidence"] == []
-    assert fact.data["has_independent_evidence"] is False
+    assert fact.data["evidence_level"] == "clinical_only"  # the unknown type adds nothing
 
 
 def test_opentargets_zero_score_is_not_independent_support():
     data = opentargets._classify_evidence([{"id": "animal_model", "score": 0.0}])
-    assert data["has_independent_evidence"] is False
+    assert data["evidence_level"] is None
 
 
 def test_opentargets_rna_expression_is_excluded_by_decision():
     data = opentargets._classify_evidence([{"id": "rna_expression", "score": 0.3}])
     assert data["excluded_evidence"] == {"rna_expression": 0.3}
     assert data["unclassified_evidence"] == {}
-    assert data["has_independent_evidence"] is False
+    assert data["evidence_level"] is None  # not one of the three levels: no level is invented
+
+
+def test_opentargets_evidence_level_takes_the_strongest_present():
+    def level(*scores):
+        return opentargets._classify_evidence([{"id": k, "score": v} for k, v in scores])["evidence_level"]
+
+    assert level(("literature", 0.9), ("genetic_association", 0.01), ("clinical", 1.0)) == "genetic_experimental"
+    assert level(("genetic_literature", 0.2)) == "genetic_experimental"
+    assert level(("literature", 0.01), ("clinical", 0.99)) == "literature_only"  # no minimum score
+    assert level(("literature", 0.3), ("animal_model", 0.0)) == "literature_only"  # zero = absent
+    assert level(("clinical", 0.5), ("rna_expression", 0.8)) == "clinical_only"
+    assert level() is None
