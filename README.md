@@ -1,31 +1,75 @@
 # bula-cientifica
 
-An interactive scientific drug leaflet. For each medicine: how it works, from the molecule to the
-body, in text and visuals, with every claim linked to its source.
+**An interactive scientific drug leaflet. For each medicine it explains how the drug works, from the
+molecule to the body, in text and visuals, and every sentence is linked to the source that supports it.**
 
-> Status: **data layer done (steps 1–2), page prototype ready**. Collects sourced facts about a drug from
-> open databases and renders a prototype page (`prototype/`). Text generation and evals come next.
-> Educational project: not medical advice.
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![Anthropic API](https://img.shields.io/badge/LLM-Claude%20API-d97757)
+![Educational](https://img.shields.io/badge/content-educational%2C%20not%20medical%20advice-lightgrey)
+
+A drug leaflet says *what* a medicine does, never *why*: why it works for its indication, why it causes a
+given side effect, why it interacts with another drug. The scientific answer exists, but it is spread
+across a dozen databases that students, pharmacists and curious patients will never cross-reference by hand.
+This project compiles it into one page per drug, in Portuguese, with the target protein in 3D and a body map
+of where that target is expressed.
+
+Built by a pharmacist who now builds AI systems. The domain rules below come from reviewing the output the
+way a pharmacist would.
+
+<!-- DEMO: add a screenshot or GIF of a generated page here (docs/page.png). -->
+
+## Highlights
+- **Grounded generation, not a chatbot.** Six open scientific sources are normalized into *facts* with
+  stable IDs. The model writes each page section only from the facts it receives, and every sentence
+  must cite them.
+- **Two validation layers.** Code rejects sentences with missing or invalid citations or any dose. Then an
+  LLM judge checks each sentence against the facts it cites, and only fully supported sentences reach the page.
+- **Pharmacology rules built into the pipeline.** Clinical evidence is never used to explain why a drug works,
+  because that reasoning would be circular. Tissue expression is never written as "where the drug acts".
+  The leaflet comes from the label for the route people actually use.
+- **Cost-aware.** Fact IDs become short aliases, the system prompt is cached, and each cited fact goes to
+  the judge once per section. The judge change alone cut its cost by about ten times.
+- **Zero-cost automatic evaluation** over saved outputs. The judge itself is checked against the author's
+  review, not against another model (in progress).
+- **72 offline tests** that replay real recorded API responses, plus a live check of every source.
 
 ## How it works
 
-```
-fetch  ->  normalize into facts  ->  write text from facts only  ->  validate citations  ->  render
-(done)          (done)                    (next)                       (next)            (prototype)
+```mermaid
+flowchart LR
+    S[(ChEMBL · Open Targets<br/>AlphaFold DB · Reactome<br/>Human Protein Atlas · openFDA)] --> F[Fetcher<br/>cache · retries]
+    F --> N[Facts<br/>stable IDs + source URL]
+    N --> B[Section briefs<br/>only the facts each section may use]
+    B --> W[Writer · Claude<br/>structured output,<br/>each sentence cites facts]
+    W --> V{Code rules<br/>citations · doses}
+    V -- rejected --> X[Report with reason]
+    V --> J{Judge · Claude<br/>supported?}
+    J -- partial / unsupported --> X
+    J -- supported --> P[Validated sections]
+    P --> R[Static page<br/>3D protein · body map]
+    P --> E[Evaluation<br/>no model call]
 ```
 
-Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST`) and a link.
-The writing step may only use facts, and every sentence must cite them.
-
-| What | Source |
+| What the page shows | Source |
 |-|-|
-| Mechanism of action, targets, indications | ChEMBL (single source of truth for mechanism in v1) |
-| 3D structure of the target, with confidence | AlphaFold DB; drug-bound structures from PDBe |
+| Mechanism of action, targets | ChEMBL (single source of truth for mechanism in v1) |
+| Approved uses | FDA label, or ChEMBL indications when there is no label (dipirona) |
+| Why it works for that use | Open Targets target–disease evidence, independent evidence only |
+| Target in 3D, with model confidence | AlphaFold DB, and drug-bound structures from PDBe |
 | Pathways | Reactome |
-| Tissue expression | Human Protein Atlas |
-| Label: every leaflet section except dosing | openFDA |
+| Where the target is expressed | Human Protein Atlas (consensus RNA, all tissues) |
+| Leaflet sections except dosing | openFDA drug labels |
 | Body map drawing | EBI Expression Atlas anatomogram (CC BY 4.0) |
-| Target–disease evidence | Open Targets |
+
+## Status
+| Step | State |
+|-|-|
+| Fetch and normalize facts from 6 sources | Done; all 20 drugs in `data/drugs.json` resolve in ChEMBL |
+| Write sections in Portuguese from facts | Done; reviewed live on ibuprofen |
+| Validate: code rules + judge | Done |
+| Automatic evaluation | Done (no model call); judge-vs-author review next |
+| Page prototype: 3D viewer, body map, every section | Done (`prototype/`) |
+| Next | Collect and review all 20 drugs, publish metrics, deploy the pages |
 
 ## Evaluation results (01/12/2026)
 
@@ -65,6 +109,8 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
 ```
 
 ## Technical decisions
+What I chose, what I rejected and why. Most of these came from reviewing real output as a pharmacist.
+
 
 - **Compile, don't chat.** Pages are generated in batch and reviewed, not answered live.
 - **ChEMBL is the single source of truth for mechanism of action (v1).** Consistent pages and an
@@ -123,7 +169,7 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   reported with its reason; the good sentences around it stay. Throwing away a whole section for one bad
   sentence would waste good text. The risk is a gap in the reasoning, which a rewrite of only the
   rejected sentences can fix later. Whether a cited fact really supports its sentence is a judgement
-  code cannot make: that is the next check, with a judge model.
+  code cannot make: that is the judge's job (below).
 - **The leaflet comes from the label of the form people actually use.** Taking the most recent FDA label
   gave ibuprofen the intravenous product, whose adverse effects and interactions are not those of a tablet.
   Each drug now has a main route (oral, inhalation for salbutamol) and the label must match it. Many
@@ -161,3 +207,67 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   mining) or clinical only (never used as an explanation). There is no minimum score: any minimum I picked
   would be arbitrary, so a type either has evidence or it does not. A link that fits none of the three
   levels (only evidence types I left out or have not classified yet) does not appear in "why it works".
+
+## Evaluation
+`python -m bula.evaluation` reads what the pipeline saved and calls no model, so it costs nothing. It measures:
+
+- **Rejection rate by reason**: how often the writer breaks a rule, and which one.
+- **Mechanism coverage**: every distinct ChEMBL mechanism must be cited, and none may be dropped.
+- **Tissue claims**: the tissue section must never say the drug "acts" somewhere, and must never name a tissue
+  where no target gene is detected.
+- **Doses**: accepted sentences with a dose must be zero.
+- **Cost**: tokens and US$ per page.
+
+Whether the judge is right is measured against my own review of a sample of sentences, not against another model.
+
+| Drug | Sentences | Rejected (by reason) | Mechanisms cited | Tissue problems | Doses | Cost per page | Model | Date |
+|-|-|-|-|-|-|-|-|-|
+| clopidogrel | 85 | 3 (4%): unsupported 3 | 1/1 | 0 | 0 | US$ 0.45 | claude-opus-5-5 | 2026-12-01 |
+| ibuprofeno | 91 | 1 (1%): unsupported 1 | 1/1 | 0 | 0 | US$ 0.67 | claude-opus-5-5 | 2026-12-01 |
+| losartana | 81 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.50 | claude-opus-5-5 | 2026-12-01 |
+| omeprazol | 106 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.71 | claude-opus-5-5 | 2026-12-01 |
+| paracetamol | 33 | 0 (0%) | 3/3 | 0 | 0 | US$ 0.24 | claude-opus-5-5 | 2026-12-01 |
+
+Five drugs, 396 sentences, US$ 2.57 in total (writer + judge). All five cite every
+ChEMBL mechanism; no sentence says the drug "acts" in a tissue or names a tissue where its target is not detected,
+and no dose reached the text. Every rejection came from the judge.
+
+**Judge agreement with the author's review** (blind review of a fixed sample: `eval/samples/ibuprofeno-judge-v1.json`,
+labels in `eval/gold/`, criterion "does the cited fact say it?"):
+
+| Sample | Sentences reviewed | Agreement | Judge let through an unsupported sentence | Judge removed a supported sentence |
+|-|-|-|-|-|
+| ibuprofeno v1 | 30 | 93% | 2 of 4 | 0 |
+
+The sample comes from an earlier ibuprofen run, reviewed before the 2026-12-01 texts above. Thirty sentences from one
+drug are a first reading, not an estimate.
+
+## Known limitations
+- v1 covers a curated set of 20 drugs. Drugs on demand would need a review step first.
+- ChEMBL can lag behind the literature. Dipirona, for example, only has COX recorded. Mechanisms
+  discussed in papers but absent from ChEMBL are planned as a separate "under discussion" block.
+- Interactions show the label text only. The mechanism of pharmacokinetic interactions (shared CYP
+  enzymes) is planned from the FDA substrate and inhibitor tables.
+- Adverse-event reports (FAERS) and literature (Europe PMC) are not connected yet.
+- Portuguese names for tissues and mechanisms are hand-written and still under review. Disease and
+  pathway names are not translated from a sourced vocabulary yet.
+- Pages without generated text fall back to the FDA label in English.
+
+## Roadmap
+- [x] Data layer: 6 source clients, Fact model, offline tests, live source check
+- [x] Writing step with fact citations, code validation and a judge
+- [x] Automatic evaluation and page prototype
+- [ ] Collect and review all 20 drugs; publish evaluation results
+- [ ] Judge measured against the author's review
+- [ ] Interactions through CYP enzymes and transporters
+- [ ] Sourced Portuguese vocabulary (DeCS) and glossary
+- [ ] Final site and a live link
+- [ ] MCP server exposing the same data layer (TypeScript, open source)
+
+## How I built this
+I build this with Claude Code in cloud sessions. Every change arrives as a pull request that I review and
+merge on GitHub. The scope, the pharmacology rules and every decision above are mine, and they come
+from reading real output. The working rules for the AI are in [`CLAUDE.md`](CLAUDE.md).
+
+**Disclaimer:** educational and scientific content only. Not medical advice. No doses or personal
+recommendations. Talk to a doctor or pharmacist about any medicine.
