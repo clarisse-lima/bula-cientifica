@@ -27,6 +27,28 @@ The writing step may only use facts, and every sentence must cite them.
 | Body map drawing | EBI Expression Atlas anatomogram (CC BY 4.0) |
 | Target–disease evidence | Open Targets |
 
+## Evaluation results (01/12/2026)
+
+Only ibuprofen has generated text so far (the other 19 drugs wait for budget). Numbers from
+`python -m bula.evaluation`:
+
+| Measure | Ibuprofen |
+|-|-|
+| Sentences written / rejected | 86 / 2 (2%, both by the judge) |
+| ChEMBL mechanisms cited | 1 of 1 |
+| Tissue sentences saying the drug "acts" somewhere, or naming a tissue where the target is not detected | 0 |
+| Doses left in the text | 0 |
+| Cost per page (writer + judge, Claude Opus 5.5) | US$ 0.64 |
+| **Judge vs pharmacist review** (30-sentence blind sample) | **93% agreement** (28/30) |
+| Judge let through a sentence the fact does not support | 2 of 4 unsupported sentences |
+| Judge removed a sentence the fact supports | 0 |
+
+What the judge missed: one sentence that added an unsourced explanation ("prostaglandins take part in kidney
+function"), and one that was faithful to its fact but misleading alone: it said short studies showed no effect
+of ibuprofen on clotting in people taking warfarin, without the caution that follows in the label. The judge
+checks whether the fact supports the sentence; it does not check what a sentence leaves out. With 30
+sentences from one drug, these numbers are a first reading, not an estimate.
+
 ## Run it locally (Windows / PowerShell)
 
 ```powershell
@@ -85,6 +107,11 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   where the target is not detected, doses left in the text, and cost per page. Whether the judge is right
   cannot be measured by a second model judging the first; that would be circular and cost money. So the
   judge is measured against my own review of a sample of sentences.
+- **The reference for "supported" is what the cited fact says, not what is true.** When I first reviewed the
+  judge's sample I marked three sentences as supported because, as a pharmacist, I knew they were right
+  (what primary dysmenorrhea is, what prostaglandins do). But the project's rule is that every claim has a
+  source, so the question is "does the cited fact say this?". Under that criterion the judge was right
+  about two sentences I had let through.
 - **No definition without a source.** On ibuprofen the judge rejected two helpful lay explanations
   ("primary dysmenorrhea, that is, menstrual cramps with no other disease behind them"; "prostaglandins
   take part in pain and inflammation"). Both are true, but nothing in the project's sources says them, and

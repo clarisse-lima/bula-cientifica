@@ -171,6 +171,8 @@ Visible disclaimer. The gold set is reviewed by a pharmacist (the author).
 - Target correctness vs ChEMBL mechanisms (every ChEMBL record present, nothing added)
 - Citation coverage: % of sentences with a valid source
 - Rejection rate by reason (no_citation, unknown_citation, fact_not_in_section, dose), from the validation report
+- Judge vs author: blind review of a fixed sample (`eval/samples`, labels in `eval/gold`); criterion "does the cited
+  fact say it?" (decision 01/12/2026). Ibuprofen v1: 93% agreement, 2 of 4 unsupported sentences missed, 0 too strict
 - Unsupported-claim rate (LLM judge + manual sample). The judge runs in the pipeline (`writing/judge.py`); the eval
   measures how often it is right against the author's review of a sample
 - Tissue claims: no sentence presents "tissue enhanced" as "where the drug acts"

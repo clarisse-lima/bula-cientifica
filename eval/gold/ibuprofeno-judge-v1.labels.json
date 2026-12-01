@@ -8,8 +8,9 @@
   "comment": ""
  },
  "ibuprofeno:como_funciona:r0": {
-  "verdict": "supported",
-  "comment": ""
+  "verdict": "partial",
+  "comment": "Relabeled 01/12/2026 under the agreed criterion (does the cited fact say it?): the role of prostaglandins in pain and inflammation is not in the fact.",
+  "original_verdict": "supported"
  },
  "ibuprofeno:cuidados:a0": {
   "verdict": "supported",
@@ -96,8 +97,9 @@
   "comment": ""
  },
  "ibuprofeno:interacoes:a6": {
-  "verdict": "supported",
-  "comment": ""
+  "verdict": "partial",
+  "original_verdict": "supported",
+  "comment": "Relabeled 01/12/2026 under the agreed criterion (does the cited fact say it?): 'substances that take part in kidney function' is not in the fact."
  },
  "ibuprofeno:interacoes:a9": {
   "verdict": "supported",
@@ -116,7 +118,8 @@
   "comment": ""
  },
  "ibuprofeno:para_que_serve:r0": {
-  "verdict": "supported",
-  "comment": ""
+  "verdict": "partial",
+  "comment": "Relabeled 01/12/2026 under the agreed criterion (does the cited fact say it?): the definition of primary dysmenorrhea is not in the fact.",
+  "original_verdict": "supported"
  }
 }
