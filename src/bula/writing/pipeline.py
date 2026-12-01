@@ -3,8 +3,9 @@
     python -m bula.collect ibuprofeno            # facts -> out/ibuprofeno.facts.json
     python -m bula.writing.pipeline ibuprofeno   # sections -> out/ibuprofeno.sections.json
 
-Needs BULA_ANTHROPIC_API_KEY (and optionally MODEL): see make_client. Each section is written, then validated sentence by
-sentence; the output keeps accepted sentences, rejected ones with their reasons, warnings and usage.
+Needs BULA_ANTHROPIC_API_KEY (and optionally MODEL): see make_client. Each section is written, checked
+by the deterministic rules, then by the judge; the output keeps accepted sentences, rejected ones with
+their reasons, warnings and usage (writer + judge).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from typing import Any
 
 from bula.models import DrugFacts
 from bula.writing.briefs import build_brief
+from bula.writing.judge import judge_section
 from bula.writing.sections import SECTIONS
 from bula.writing.validate import validate_draft
 from bula.writing.writer import write_section
@@ -45,23 +47,27 @@ def make_client():
 
 def write_drug(drug: DrugFacts, client: Any, model: str | None = None) -> dict[str, Any]:
     sections, warnings, usage_total = [], [], {"input_tokens": 0, "output_tokens": 0}
+    facts = {fact.id: fact for fact in drug.facts}
     for spec in SECTIONS:
         brief = build_brief(drug, spec)
         if brief is None:
             continue
         draft = write_section(client, brief, drug.query, model=model)
         report = validate_draft(draft, brief)
+        report, judge_usage = judge_section(client, report, facts, model=model)
         warnings.extend(report.warnings)
         for key in usage_total:
-            usage_total[key] += int(draft.usage.get(key) or 0)
+            usage_total[key] += int(draft.usage.get(key) or 0) + int(judge_usage.get(key) or 0)
         sections.append({
             "key": spec.key,
             "title": spec.title_pt,
             "model": draft.model,
             "stop_reason": draft.stop_reason,
             "accepted": [asdict(s) for s in report.accepted],
-            "rejected": [{"sentence": asdict(r.sentence), "reasons": r.reasons} for r in report.rejected],
+            "rejected": [{"sentence": asdict(r.sentence), "reasons": r.reasons, "note": r.note}
+                         for r in report.rejected],
             "usage": draft.usage,
+            "judge_usage": judge_usage,
         })
     return {"drug": drug.query, "sections": sections, "warnings": warnings, "usage": usage_total}
 
@@ -81,6 +87,8 @@ def main(argv: list[str]) -> int:
         print(f"{section['title']}: {len(section['accepted'])} accepted, {len(section['rejected'])} rejected")
         for rejected in section["rejected"]:
             print(f"   x {', '.join(rejected['reasons'])}: {rejected['sentence']['text'][:90]}")
+            if rejected.get("note"):
+                print(f"     ({rejected['note']})")
     for warning in result["warnings"]:
         print(f"! {warning}")
     print(f"tokens: {result['usage']['input_tokens']} in, {result['usage']['output_tokens']} out")

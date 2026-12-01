@@ -40,6 +40,7 @@ DOSE_PATTERNS = (
 class Rejection:
     sentence: Sentence
     reasons: list[str]
+    note: str | None = None  # the judge's explanation, for `unsupported`
 
 
 @dataclass
