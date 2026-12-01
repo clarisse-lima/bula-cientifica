@@ -68,6 +68,9 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
 - **The first live text was reviewed by a pharmacist, and the prompt learned from it.** The writer now
   applies its rules without describing them to the reader, paraphrases without adding conclusions of its
   own, and leaves out generic label advice ("weigh benefits and risks") while keeping specific warnings.
+  It also drops label comparisons a lay reader could misread: ibuprofen's label says its mechanism in
+  menstrual cramps is "to inhibit prostaglandin synthesis rather than simply to provide analgesia", but
+  blocking prostaglandins is exactly how it relieves pain, so the page says what the drug does instead.
 - **Validation rejects sentences, not sections.** Before a sentence reaches the page, code checks it: it
   must cite at least one fact, every citation must exist and belong to that section, and it must not
   state a dose or a dosing schedule ("400 mg", "a cada 8 horas"). A failing sentence is dropped and
