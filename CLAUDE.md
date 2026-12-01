@@ -88,6 +88,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - Never commit `.venv/`, `.vscode/`, `.cache/`, `out/` or anything with credentials.
 - **Ask before pushing to `main`**, before deleting files, and before adding a new dependency.
 - API keys go in the cloud environment's **network secrets**, never in plain environment variables or files.
+  Exception (01/12/2026): the Claude API key cannot be a network secret, so it is the `ANTHROPIC_API_KEY`
+  variable of the personal cloud environment `bula-cientifica` (used only by this project). Never print it.
 - Be polite with public APIs: keep the cache on, no parallel hammering.
 
 ## Git

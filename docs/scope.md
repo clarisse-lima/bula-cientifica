@@ -137,6 +137,8 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   sits only inside section 8 ("8.2 Lactation"), so it is cut out of that section
 - **Mislabelled FDA fields** (checked 01/12/2026): for claritromicina (and paracetamol's IV label), openFDA's
   `nursing_mothers` field holds "8.3 Females and Males of Reproductive Potential", not lactation. Undecided: how to catch this
+- **Half-life is not a dose** (decision 01/12/2026): half-life and time to peak may appear in the pharmacokinetics
+  section; amounts, concentrations and schedules may not
 - **Leaflet sections read from the FDA label**: indications, mechanism, boxed warning, contraindications,
   warnings and precautions, adverse reactions, interactions, pregnancy, lactation, pediatric use, geriatric
   use, pharmacokinetics, overdose. Never dosing. Overdose text can quote amounts: never turn them into doses

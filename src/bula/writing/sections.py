@@ -69,6 +69,7 @@ SECTIONS: tuple[SectionSpec, ...] = (
     SectionSpec(
         "farmacocinetica", "Como o corpo absorve e elimina",
         ("label_pharmacokinetics",),
-        ("Describe absorption, metabolism and elimination without any dose or concentration.",),
+        ("Describe absorption, metabolism and elimination without any dose or concentration.",
+         "Half-life and time to peak may be stated (decision 01/12/2026): they are not doses."),
     ),
 )
