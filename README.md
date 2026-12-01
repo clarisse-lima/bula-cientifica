@@ -38,6 +38,7 @@ pytest                                  # offline tests with recorded responses
 python scripts/check_sources.py         # live check: do the APIs still answer as expected?
 python -m bula.collect losartana        # collect facts -> out/losartana.facts.json
 python prototype/render_page.py losartana             # prototype page -> out/pages/losartana/
+python -m bula.evaluation               # automatic eval over saved outputs (no model call)
 python -m http.server --directory out/pages/losartana 8000   # open http://localhost:8000
 ```
 
@@ -78,6 +79,12 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   judge gives no verdict, the sentence is dropped. On ibuprofen it caught a sentence that added "prostaglandins
   take part in kidney function", which the label does not say. Each cited fact is shown once per section:
   repeating long label texts for every sentence cost ten times more for the same verdicts.
+- **Evaluation reads saved outputs and uses me as the reference, not another model.** The automatic part
+  costs nothing: it reads what the pipeline saved and measures the rejection rate by reason, whether every
+  ChEMBL mechanism is cited, whether the tissue section ever says the drug "acts" somewhere or names a tissue
+  where the target is not detected, doses left in the text, and cost per page. Whether the judge is right
+  cannot be measured by a second model judging the first; that would be circular and cost money. So the
+  judge is measured against my own review of a sample of sentences.
 - **No definition without a source.** On ibuprofen the judge rejected two helpful lay explanations
   ("primary dysmenorrhea, that is, menstrual cramps with no other disease behind them"; "prostaglandins
   take part in pain and inflammation"). Both are true, but nothing in the project's sources says them, and
