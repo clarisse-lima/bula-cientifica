@@ -358,3 +358,55 @@ def test_openfda_falls_back_to_any_route_and_says_so():
     assert len(fetcher.queries) == 2
     assert facts[0].data["route_matched"] is False
     assert facts[0].data["wanted_route"] == "ORAL"
+
+
+def test_openfda_reads_every_leaflet_section_from_an_older_format_label():
+    # Real response: the most recent oral prescription label is a combination (skipped);
+    # the single-ingredient one uses the older label format.
+    data = load("openfda_label_ibuprofen_oral.json")
+    facts = openfda.label_sections(FakeFetcher({openfda.API: data}), "ibuprofen", "ORAL")
+    by_kind = {f.kind: f.data for f in facts}
+
+    assert {f.data["generic_name"] for f in facts} == {"IBUPROFEN"}
+    assert facts[0].data["route"] == ["ORAL"]
+    # Older format: mechanism lives in "clinical pharmacology", warnings and precautions are split.
+    assert by_kind["label_mechanism_of_action"]["label_fields"] == ["clinical_pharmacology"]
+    assert "prostaglandin" in by_kind["label_mechanism_of_action"]["text"]
+    assert by_kind["label_warnings_and_precautions"]["label_fields"] == ["warnings", "precautions"]
+    assert by_kind["label_lactation"]["label_fields"] == ["nursing_mothers"]
+    for kind in ("label_pregnancy", "label_pediatric_use", "label_geriatric_use", "label_overdosage",
+                 "label_boxed_warning", "label_adverse_reactions", "label_drug_interactions"):
+        assert kind in by_kind, kind
+    # Dosing is never read.
+    assert not {"label_dosage_and_administration", "label_dosage_forms_and_strengths"} & set(by_kind)
+    assert not any(field.startswith("dosage") for d in by_kind.values() for field in d["label_fields"])
+
+
+def test_openfda_prefers_the_current_label_format():
+    old_newer = {**_label("old", "ORAL"), "effective_time": "20260601"}
+    del old_newer["mechanism_of_action"]
+    old_newer["clinical_pharmacology"] = ["Older label."]
+    current_older = {**_label("current", "ORAL"), "effective_time": "20250101"}
+    fetcher = _RouteFetcher({"results": [old_newer, current_older]}, {"results": []})
+    facts = openfda.label_sections(fetcher, "ibuprofen", "ORAL")
+    assert all(":current:" in f.id for f in facts)
+
+
+def test_openfda_current_format_uses_its_own_sections():
+    label = _label("plr", "ORAL", warnings_and_cautions=["W."], warnings=["old W."], lactation=["L."])
+    facts = openfda.label_sections(FakeFetcher({openfda.API: {"results": [label]}}), "ibuprofen", "ORAL")
+    by_kind = {f.kind: f.data for f in facts}
+    assert by_kind["label_warnings_and_precautions"]["text"] == "W."
+    assert by_kind["label_lactation"]["label_fields"] == ["lactation"]
+
+
+def test_openfda_takes_lactation_from_section_8_when_it_has_no_field():
+    usp = ("8.1 Pregnancy Risk Summary Stop the drug (see 8.2 ). "
+           "8.2 Lactation Risk Summary It is not known whether the drug is excreted in human milk. "
+           "8.4 Pediatric Use Safety not established.")
+    label = _label("plr", "ORAL", use_in_specific_populations=[usp])
+    facts = openfda.label_sections(FakeFetcher({openfda.API: {"results": [label]}}), "x", "ORAL")
+    lactation = next(f.data for f in facts if f.kind == "label_lactation")
+    assert lactation["label_fields"] == ["use_in_specific_populations#8.2"]
+    assert lactation["text"] == ("8.2 Lactation Risk Summary It is not known whether the drug "
+                                 "is excreted in human milk.")

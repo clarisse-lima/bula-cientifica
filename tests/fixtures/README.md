@@ -16,3 +16,4 @@ Edited by hand (documented here so nobody mistakes them for raw responses):
   heart failure), to test that the filter leaves them out. `count` set to 6 so the client stops paging.
 - `hpa_AGTR1.json`: unedited. Re-recorded on 2026-11-30 with the 48 consensus tissue columns (`t_RNA_*`).
 - `chembl_mechanism_clopidogrel.json`: unedited. Recorded on 2026-12-01: 4 records of the same mechanism, one per salt.
+- `openfda_label_ibuprofen_oral.json`: oral prescription labels for "ibuprofen" recorded on 2026-12-01, trimmed to 2 labels (a combination first, to test the filter, then the first single-ingredient one, older label format) and to the fields the code reads.
