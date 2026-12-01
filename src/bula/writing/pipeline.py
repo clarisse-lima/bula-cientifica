@@ -1,0 +1,73 @@
+"""Write and validate every section of one drug's page.
+
+    python -m bula.collect ibuprofeno            # facts -> out/ibuprofeno.facts.json
+    python -m bula.writing.pipeline ibuprofeno   # sections -> out/ibuprofeno.sections.json
+
+Needs ANTHROPIC_API_KEY (and optionally MODEL). Each section is written, then validated sentence by
+sentence; the output keeps accepted sentences, rejected ones with their reasons, warnings and usage.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from bula.models import DrugFacts
+from bula.writing.briefs import build_brief
+from bula.writing.sections import SECTIONS
+from bula.writing.validate import validate_draft
+from bula.writing.writer import write_section
+
+
+def write_drug(drug: DrugFacts, client: Any, model: str | None = None) -> dict[str, Any]:
+    sections, warnings, usage_total = [], [], {"input_tokens": 0, "output_tokens": 0}
+    for spec in SECTIONS:
+        brief = build_brief(drug, spec)
+        if brief is None:
+            continue
+        draft = write_section(client, brief, drug.query, model=model)
+        report = validate_draft(draft, brief)
+        warnings.extend(report.warnings)
+        for key in usage_total:
+            usage_total[key] += int(draft.usage.get(key) or 0)
+        sections.append({
+            "key": spec.key,
+            "title": spec.title_pt,
+            "model": draft.model,
+            "stop_reason": draft.stop_reason,
+            "accepted": [asdict(s) for s in report.accepted],
+            "rejected": [{"sentence": asdict(r.sentence), "reasons": r.reasons} for r in report.rejected],
+            "usage": draft.usage,
+        })
+    return {"drug": drug.query, "sections": sections, "warnings": warnings, "usage": usage_total}
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1:
+        print("usage: python -m bula.writing.pipeline <drug in Portuguese>")
+        return 2
+    import anthropic
+
+    name = argv[0].lower()
+    facts_file = Path("out") / f"{name}.facts.json"
+    drug = DrugFacts(**json.loads(facts_file.read_text(encoding="utf-8")))
+    result = write_drug(drug, anthropic.Anthropic())
+    out = Path("out") / f"{name}.sections.json"
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    for section in result["sections"]:
+        print(f"{section['title']}: {len(section['accepted'])} accepted, {len(section['rejected'])} rejected")
+        for rejected in section["rejected"]:
+            print(f"   x {', '.join(rejected['reasons'])}: {rejected['sentence']['text'][:90]}")
+    for warning in result["warnings"]:
+        print(f"! {warning}")
+    print(f"tokens: {result['usage']['input_tokens']} in, {result['usage']['output_tokens']} out")
+    print(f"saved to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -129,3 +129,21 @@ def test_writer_request_carries_rules_facts_and_structured_output(losartan_fetch
 def test_writer_refusal_gives_an_empty_draft(losartan_fetcher):
     draft = write_section(FakeClient(None, stop_reason="refusal"), _mechanism_brief(losartan_fetcher), "losartana")
     assert draft.refused and draft.sentences == []
+
+
+def test_pipeline_writes_and_validates_every_section_with_facts(losartan_fetcher):
+    from bula.writing.pipeline import write_drug
+
+    drug = _losartan(losartan_fetcher)
+    parsed = WrittenSection(sentences=[
+        WrittenSentence(text="Frase com fonte.", cites=["F1"]),
+        WrittenSentence(text="Tome 50 mg.", cites=["F1"]),
+    ])
+    result = write_drug(drug, FakeClient(parsed), model="m")
+
+    keys = [s["key"] for s in result["sections"]]
+    assert "como_funciona" in keys and "farmacocinetica" in keys
+    for section in result["sections"]:
+        assert [s["text"] for s in section["accepted"]] == ["Frase com fonte."]
+        assert section["rejected"][0]["reasons"] == ["dose"]
+    assert result["usage"]["input_tokens"] == 100 * len(keys)
