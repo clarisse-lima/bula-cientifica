@@ -142,7 +142,8 @@ def test_pipeline_writes_and_validates_every_section_with_facts(losartan_fetcher
     result = write_drug(drug, FakeClient(parsed), model="m")
 
     keys = [s["key"] for s in result["sections"]]
-    assert "como_funciona" in keys and "farmacocinetica" in keys
+    assert "como_funciona" in keys
+    assert "farmacocinetica" not in keys  # the recorded label has no pharmacokinetics: section skipped
     for section in result["sections"]:
         assert [s["text"] for s in section["accepted"]] == ["Frase com fonte."]
         assert section["rejected"][0]["reasons"] == ["dose"]
