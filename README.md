@@ -16,7 +16,11 @@ of where that target is expressed.
 Built by a pharmacist who now builds AI systems. The domain rules below come from reviewing the output the
 way a pharmacist would.
 
-<!-- DEMO: add a screenshot or GIF of a generated page here (docs/page.png). -->
+**Live site: [clarisse-lima.github.io/bula-cientifica](https://clarisse-lima.github.io/bula-cientifica/)** (5 drugs so far)
+
+[![Body map on the omeprazol page: the target gene ATP4A is measured at 780 nTPM in the stomach, about 80 times the next tissue](docs/page.png)](https://clarisse-lima.github.io/bula-cientifica/omeprazol/)
+
+*The omeprazol page: where its target's gene is measured in the body (Human Protein Atlas), with every value and its source.*
 
 ## Highlights
 - **Grounded generation, not a chatbot.** Six open scientific sources are normalized into *facts* with
@@ -70,7 +74,8 @@ flowchart LR
 | Validate: code rules + judge | Done |
 | Evaluation | Done: automatic metrics for 5 drugs; judge checked against the author's review (93% agreement) |
 | Page prototype: 3D viewer, body map, every section | Done (`prototype/`) |
-| Next | The other 15 drugs, a home page listing the drugs, and a live link (GitHub Pages) |
+| Live site | 5 drugs published on GitHub Pages, with a home page listing them |
+| Next | The other 15 drugs |
 
 ## Run it locally (Windows / PowerShell)
 
@@ -263,7 +268,8 @@ drug are a first reading, not an estimate.
 - [ ] The other 15 drugs
 - [ ] Interactions through CYP enzymes and transporters
 - [ ] Sourced Portuguese vocabulary (DeCS) and glossary
-- [ ] Final site and a live link
+- [x] Live link (GitHub Pages)
+- [ ] Final site design
 - [ ] MCP server exposing the same data layer (TypeScript, open source)
 
 ## How I built this
