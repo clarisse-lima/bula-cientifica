@@ -169,7 +169,8 @@ Visible disclaimer. The gold set is reviewed by a pharmacist (the author).
 - Target correctness vs ChEMBL mechanisms (every ChEMBL record present, nothing added)
 - Citation coverage: % of sentences with a valid source
 - Rejection rate by reason (no_citation, unknown_citation, fact_not_in_section, dose), from the validation report
-- Unsupported-claim rate (LLM judge + manual sample)
+- Unsupported-claim rate (LLM judge + manual sample). The judge runs in the pipeline (`writing/judge.py`); the eval
+  measures how often it is right against the author's review of a sample
 - Tissue claims: no sentence presents "tissue enhanced" as "where the drug acts"
 - Circularity: no "why it works" sentence is supported only by Open Targets clinical evidence (or by the
   overall score, which includes it); a `clinical_only` link is never presented as an explanation
