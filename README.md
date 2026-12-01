@@ -29,9 +29,10 @@ way a pharmacist would.
   The leaflet comes from the label for the route people actually use.
 - **Cost-aware.** Fact IDs become short aliases, the system prompt is cached, and each cited fact goes to
   the judge once per section. The judge change alone cut its cost by about ten times.
-- **Zero-cost automatic evaluation** over saved outputs. The judge itself is checked against the author's
-  review, not against another model (in progress).
-- **72 offline tests** that replay real recorded API responses, plus a live check of every source.
+- **Measured, not assumed.** Across 5 drugs and 396 sentences: every ChEMBL mechanism cited, zero doses,
+  zero misleading tissue claims, about US$ 0.50 per page. The judge agrees with a pharmacist's blind review
+  on 93% of a 30-sentence sample, and the README says what it still misses.
+- **73 offline tests** that replay real recorded API responses, plus a live check of every source.
 
 ## How it works
 
@@ -65,33 +66,11 @@ flowchart LR
 | Step | State |
 |-|-|
 | Fetch and normalize facts from 6 sources | Done; all 20 drugs in `data/drugs.json` resolve in ChEMBL |
-| Write sections in Portuguese from facts | Done; reviewed live on ibuprofen |
+| Write sections in Portuguese from facts | Done for 5 drugs (396 sentences) |
 | Validate: code rules + judge | Done |
-| Automatic evaluation | Done (no model call); judge-vs-author review next |
+| Evaluation | Done: automatic metrics for 5 drugs; judge checked against the author's review (93% agreement) |
 | Page prototype: 3D viewer, body map, every section | Done (`prototype/`) |
-| Next | Collect and review all 20 drugs, publish metrics, deploy the pages |
-
-## Evaluation results (01/12/2026)
-
-Only ibuprofen has generated text so far (the other 19 drugs wait for budget). Numbers from
-`python -m bula.evaluation`:
-
-| Measure | Ibuprofen |
-|-|-|
-| Sentences written / rejected | 86 / 2 (2%, both by the judge) |
-| ChEMBL mechanisms cited | 1 of 1 |
-| Tissue sentences saying the drug "acts" somewhere, or naming a tissue where the target is not detected | 0 |
-| Doses left in the text | 0 |
-| Cost per page (writer + judge, Claude Opus 5.5) | US$ 0.64 |
-| **Judge vs pharmacist review** (30-sentence blind sample) | **93% agreement** (28/30) |
-| Judge let through a sentence the fact does not support | 2 of 4 unsupported sentences |
-| Judge removed a sentence the fact supports | 0 |
-
-What the judge missed: one sentence that added an unsourced explanation ("prostaglandins take part in kidney
-function"), and one that was faithful to its fact but misleading alone: it said short studies showed no effect
-of ibuprofen on clotting in people taking warfarin, without the caution that follows in the label. The judge
-checks whether the fact supports the sentence; it does not check what a sentence leaves out. With 30
-sentences from one drug, these numbers are a first reading, not an estimate.
+| Next | The other 15 drugs, a home page listing the drugs, and a live link (GitHub Pages) |
 
 ## Run it locally (Windows / PowerShell)
 
@@ -110,7 +89,6 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
 
 ## Technical decisions
 What I chose, what I rejected and why. Most of these came from reviewing real output as a pharmacist.
-
 
 - **Compile, don't chat.** Pages are generated in batch and reviewed, not answered live.
 - **ChEMBL is the single source of truth for mechanism of action (v1).** Consistent pages and an
@@ -239,6 +217,11 @@ labels in `eval/gold/`, criterion "does the cited fact say it?"):
 |-|-|-|-|-|
 | ibuprofeno v1 | 30 | 93% | 2 of 4 | 0 |
 
+What the judge missed: one sentence that added an unsourced explanation ("prostaglandins take part in kidney
+function"), and one that was faithful to its fact but misleading alone: it said short studies showed no effect
+of ibuprofen on clotting in people taking warfarin, without the caution that follows in the label. The judge
+checks whether the fact supports the sentence; it does not check what a sentence leaves out.
+
 The sample comes from an earlier ibuprofen run, reviewed before the 2026-12-01 texts above. Thirty sentences from one
 drug are a first reading, not an estimate.
 
@@ -252,13 +235,16 @@ drug are a first reading, not an estimate.
 - Portuguese names for tissues and mechanisms are hand-written and still under review. Disease and
   pathway names are not translated from a sourced vocabulary yet.
 - Pages without generated text fall back to the FDA label in English.
+- The judge checks whether a fact supports a sentence, not what the sentence leaves out (the warfarin case
+  above), so every page still needs a pharmacist's review before it is published.
 
 ## Roadmap
 - [x] Data layer: 6 source clients, Fact model, offline tests, live source check
 - [x] Writing step with fact citations, code validation and a judge
 - [x] Automatic evaluation and page prototype
-- [ ] Collect and review all 20 drugs; publish evaluation results
-- [ ] Judge measured against the author's review
+- [x] Five drugs generated and evaluated; results published
+- [x] Judge measured against the author's review (first sample: ibuprofen)
+- [ ] The other 15 drugs
 - [ ] Interactions through CYP enzymes and transporters
 - [ ] Sourced Portuguese vocabulary (DeCS) and glossary
 - [ ] Final site and a live link
