@@ -158,11 +158,21 @@ What I chose, what I rejected and why. Most of these came from reviewing real ou
 - **Injected fetcher.** One place for timeouts, retries (5xx/429) and the disk cache; tests run offline.
 - **"Tissue enhanced" is not "where the drug acts".** AGTR1 is enhanced in liver and placenta, but
   losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two. So HPA gives
-  two separate facts: the classification ("tissue enhanced") and the measured RNA level in all 48 tissues
-  (consensus nTPM), which feeds the body map. A sentence about the kidney cites the measured profile,
-  never the classification. For the body map I use HPA's own cutoff, nTPM ≥ 1 = "detected", and no
-  low / medium / high bands of my own: the adrenal gland (34) and the kidney (17) are far below the liver
-  (90), yet that is where losartan acts, so bands would suggest a ranking that means nothing clinically.
+  two separate facts: the classification ("tissue enhanced") and the measured RNA level in all 51 tissues
+  (consensus nTPM), which feeds the body map. "Detected" is HPA's own cutoff, nTPM ≥ 1, and I still use no
+  low / medium / high bands of my own.
+  *Updated 01/12/2026:* the section "Onde o alvo está no corpo" is now written by code, not by the model.
+  It is numbers and lists, so code gives every value exactly as HPA has it, for free. For each target gene it
+  says which tissue has the highest level and its nTPM, how many times it is the second one, HPA's
+  classification in HPA's own words (in quotes, e.g. "Tissue enhanced"), and the other detected tissues from
+  highest to lowest with their values. Each sentence cites the HPA fact it comes from. It ends, as before, with
+  the warning that having the RNA in a tissue shows where the drug *may* act, not where it acts. On 30/11 I had
+  decided not to rank tissues because a ranking suggests a clinical meaning: the adrenal gland (34) and the
+  kidney (17) are far below the liver (90) for AGTR1, yet that is where losartan acts. I changed my mind
+  because hiding the numbers does not prevent that misreading; showing the real values, with HPA's
+  classification in its own words and the warning, is more honest than a vague text. The body map now
+  paints each detected tissue with intensity proportional to its nTPM (relative to the gene's highest
+  tissue, with a small floor so 1 nTPM stays distinguishable from "not detected", which stays grey).
 - **Open Targets indications are matched through the ontology mapping, and both names are shown.**
   ChEMBL still records indications with EFO IDs (hypertension = EFO:0000537), but Open Targets moved
   most diseases to MONDO (hypertensive disorder = MONDO_0005044), so a plain ID comparison found nothing.
@@ -200,15 +210,17 @@ Whether the judge is right is measured against my own review of a sample of sent
 
 | Drug | Sentences | Rejected (by reason) | Mechanisms cited | Tissue problems | Doses | Cost per page | Model | Date |
 |-|-|-|-|-|-|-|-|-|
-| clopidogrel | 85 | 3 (4%): unsupported 3 | 1/1 | 0 | 0 | US$ 0.45 | claude-opus-5-5 | 2026-12-01 |
-| ibuprofeno | 91 | 1 (1%): unsupported 1 | 1/1 | 0 | 0 | US$ 0.67 | claude-opus-5-5 | 2026-12-01 |
-| losartana | 81 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.50 | claude-opus-5-5 | 2026-12-01 |
-| omeprazol | 106 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.71 | claude-opus-5-5 | 2026-12-01 |
-| paracetamol | 33 | 0 (0%) | 3/3 | 0 | 0 | US$ 0.24 | claude-opus-5-5 | 2026-12-01 |
+| clopidogrel | 87 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.45 | claude-opus-5-5 | 2026-12-01 |
+| ibuprofeno | 83 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.59 | claude-opus-5-5 | 2026-12-01 |
+| losartana | 73 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.46 | claude-opus-5-5 | 2026-12-01 |
+| omeprazol | 102 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.68 | claude-opus-5-5 | 2026-12-01 |
+| paracetamol | 25 | 0 (0%) | 3/3 | 0 | 0 | US$ 0.16 | claude-opus-5-5 | 2026-12-01 |
 
-Five drugs, 396 sentences, US$ 2.57 in total (writer + judge). All five cite every
-ChEMBL mechanism; no sentence says the drug "acts" in a tissue or names a tissue where its target is not detected,
-and no dose reached the text. Every rejection came from the judge.
+Five drugs, 370 model-written sentences, US$ 2.34 in total (writer + judge). Since 01/12/2026 the tissue
+section is written by code, so it is left out of the sentence counts, the rejection rate and the cost, but it is
+still checked for tissue problems. The sentences the judge had rejected in these runs were all in the old
+model-written tissue section, so none is left. All five cite every ChEMBL mechanism; no sentence says the drug
+"acts" in a tissue or names a tissue where its target is not detected, and no dose reached the text.
 
 **Judge agreement with the author's review** (blind review of a fixed sample: `eval/samples/ibuprofeno-judge-v1.json`,
 labels in `eval/gold/`, criterion "does the cited fact say it?"):

@@ -64,7 +64,12 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
   (losartan → LOSARTAN POTASSIUM; dipirona → DIPYRONE, parent METAMIZOLE).
 - **Source hierarchy:** curated databases first, peer-reviewed literature second, general web never alone.
 - **"Tissue enhanced" (HPA) is not "where the drug acts".** Never write it that way.
-- **Body map = HPA consensus nTPM, cutoff ≥ 1 nTPM = "detected"** (HPA's own). No custom low/medium/high bands.
+- **Body map = HPA consensus nTPM, cutoff ≥ 1 nTPM = "detected"** (HPA's own). No custom low/medium/high bands;
+  detected tissues are painted with intensity proportional to nTPM (01/12/2026).
+- **The tissue section (`onde_age`) is written by code** (`bula.writing.tissue_text`), not by the model
+  (01/12/2026): top tissue + nTPM, ratio to the second, HPA's classification in quotes, the other detected
+  tissues with values, and the "may act, not acts" warning. Portuguese tissue names and prepositions are
+  hand-written in `prototype/terms_pt.json` (`tissues`, `tissues_in`).
 - **Adverse effects in three separate layers:** label (established), off-target × tissue (hypothesis),
   FAERS (reports, never causation).
 - **A failing source becomes a warning, not a crash.**
@@ -117,9 +122,7 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [ ] Frontend: final site (decide 3Dmol.js vs Mol*), Reactome diagram
 - [ ] Portuguese disease and pathway names from a sourced translation (DeCS/BIREME?)
 - [ ] Sourced lay definitions of technical terms (author-reviewed glossary or DeCS scope notes)
-- [ ] Next generation: send the mechanism fact to the tissue section (`onde_age`), so its opening sentence
-      ("the target of <drug> is…") has a source; the judge removes it today (losartana, ibuprofeno, clopidogrel)
-- [ ] Next generation: rewrite the tissue sections so the text also covers endometrium (added to the data and
-      body map on 01/12/2026 without rewriting text)
+- [x] Tissue section written by code from HPA facts (01/12/2026): no unsourced opening sentence, covers every
+      tissue in the profile (endometrium included), map intensity proportional to nTPM
 - [ ] Deploy with a live link
 - [ ] README complete: demo GIF, architecture diagram, technical decisions, eval results, limitations
