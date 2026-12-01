@@ -31,17 +31,21 @@ class Brief:
 
     def prompt_facts(self) -> str:
         """One JSON object per line: alias, kind, source and the fields the model needs."""
-        lines = []
         id_to_alias = {fact_id: alias for alias, fact_id in self.alias_to_id.items()}
-        for fact in self.facts:
-            data = fact.data
-            if fact.kind in KEEP:
-                data = {key: data[key] for key in KEEP[fact.kind] if data.get(key) not in (None, [], "")}
-            elif fact.kind.startswith("label_"):
-                data = {"section": data["section"], "text": data["text"]}
-            lines.append(json.dumps({"alias": id_to_alias[fact.id], "kind": fact.kind, "source": fact.source,
-                                     **data}, ensure_ascii=False))
-        return "\n".join(lines)
+        return "\n".join(json.dumps({"alias": id_to_alias[fact.id], **fact_payload(fact)}, ensure_ascii=False)
+                         for fact in self.facts)
+
+
+def fact_payload(fact: Fact) -> dict:
+    """What a model sees of one fact: kind, source and the fields that carry its content.
+
+    Shared by the writer and the judge, so both read the same thing."""
+    data = fact.data
+    if fact.kind in KEEP:
+        data = {key: data[key] for key in KEEP[fact.kind] if data.get(key) not in (None, [], "")}
+    elif fact.kind.startswith("label_"):
+        data = {"section": data["section"], "text": data["text"]}
+    return {"kind": fact.kind, "source": fact.source, **data}
 
 
 # Evidence levels the writer may see. Links without a level never appear in "why it works"

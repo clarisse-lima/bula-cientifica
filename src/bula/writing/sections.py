@@ -57,7 +57,7 @@ SECTIONS: tuple[SectionSpec, ...] = (
     ),
     SectionSpec(
         "onde_age", "Onde o alvo está no corpo",
-        ("tissue_consensus",),
+        ("target", "tissue_consensus"),  # the target fact links the drug to the genes in the tissue data
         ("Detected expression shows where the drug could act, never where it acts.",
          "Use only the detected tissues (HPA cutoff nTPM >= 1); do not rank tissues by level."),
     ),

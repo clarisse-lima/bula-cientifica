@@ -39,7 +39,7 @@ def test_hpa_enhanced_classification_never_reaches_the_writer(losartan_fetcher):
     for spec in SECTIONS:
         brief = build_brief(drug, spec)
         assert not brief or "tissue_expression" not in {f.kind for f in brief.facts}
-    assert {f.kind for f in build_brief(drug, SECTION["onde_age"]).facts} == {"tissue_consensus"}
+    assert {f.kind for f in build_brief(drug, SECTION["onde_age"]).facts} == {"target", "tissue_consensus"}
 
 
 def test_evidence_links_reach_the_writer_without_scores(losartan_fetcher):
@@ -75,7 +75,9 @@ from bula.writing.writer import WrittenSection, WrittenSentence, write_section  
 
 
 class FakeClient:
-    """Stands in for anthropic.Anthropic: records the request and returns a canned answer."""
+    """Stands in for anthropic.Anthropic: records the request and returns a canned answer.
+
+    `parsed` is one answer for every call, or a dict {output_format class: answer}."""
 
     def __init__(self, parsed=None, stop_reason="end_turn"):
         self.requests = []
@@ -84,7 +86,8 @@ class FakeClient:
         class Messages:
             def parse(self, **kwargs):
                 outer.requests.append(kwargs)
-                return SimpleNamespace(parsed_output=parsed, stop_reason=stop_reason, model=kwargs["model"],
+                answer = parsed.get(kwargs["output_format"]) if isinstance(parsed, dict) else parsed
+                return SimpleNamespace(parsed_output=answer, stop_reason=stop_reason, model=kwargs["model"],
                                        usage={"input_tokens": 100, "output_tokens": 50})
 
         self.beta = SimpleNamespace(messages=Messages())
@@ -134,14 +137,17 @@ def test_writer_refusal_gives_an_empty_draft(losartan_fetcher):
 
 
 def test_pipeline_writes_and_validates_every_section_with_facts(losartan_fetcher):
+    from bula.writing.judge import Judgement, SentenceVerdict
     from bula.writing.pipeline import write_drug
 
     drug = _losartan(losartan_fetcher)
-    parsed = WrittenSection(sentences=[
+    written = WrittenSection(sentences=[
         WrittenSentence(text="Frase com fonte.", cites=["F1"]),
         WrittenSentence(text="Tome 50 mg.", cites=["F1"]),
     ])
-    result = write_drug(drug, FakeClient(parsed), model="m")
+    # The dose sentence never reaches the judge; the judge sees one sentence and supports it.
+    judged = Judgement(verdicts=[SentenceVerdict(index=1, verdict="supported", reason="stated")])
+    result = write_drug(drug, FakeClient({WrittenSection: written, Judgement: judged}), model="m")
 
     keys = [s["key"] for s in result["sections"]]
     assert "como_funciona" in keys
@@ -149,7 +155,7 @@ def test_pipeline_writes_and_validates_every_section_with_facts(losartan_fetcher
     for section in result["sections"]:
         assert [s["text"] for s in section["accepted"]] == ["Frase com fonte."]
         assert section["rejected"][0]["reasons"] == ["dose"]
-    assert result["usage"]["input_tokens"] == 100 * len(keys)
+    assert result["usage"]["input_tokens"] == 2 * 100 * len(keys)  # writer + judge per section
 
 
 def test_client_uses_the_project_key_and_the_official_api_address(monkeypatch):

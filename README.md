@@ -71,6 +71,13 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   It also drops label comparisons a lay reader could misread: ibuprofen's label says its mechanism in
   menstrual cramps is "to inhibit prostaglandin synthesis rather than simply to provide analgesia", but
   blocking prostaglandins is exactly how it relieves pain, so the page says what the drug does instead.
+- **A judge checks every sentence against the facts it cites.** Code can check that a citation exists, not
+  that it says what the sentence says. After the code rules, a second call reads each section's sentences
+  and the facts they cite, and decides per sentence: supported, partial or unsupported. Only supported
+  sentences reach the page; a partly supported sentence still has an unsourced part, so it goes too. If the
+  judge gives no verdict, the sentence is dropped. On ibuprofen it caught a sentence that added "prostaglandins
+  take part in kidney function", which the label does not say. Each cited fact is shown once per section:
+  repeating long label texts for every sentence cost ten times more for the same verdicts.
 - **Validation rejects sentences, not sections.** Before a sentence reaches the page, code checks it: it
   must cite at least one fact, every citation must exist and belong to that section, and it must not
   state a dose or a dosing schedule ("400 mg", "a cada 8 horas"). A failing sentence is dropped and
