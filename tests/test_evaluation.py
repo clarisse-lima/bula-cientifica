@@ -72,3 +72,13 @@ def test_judge_agreement_counts_both_kinds_of_error():
     assert result["agreement"] == 0.5
     assert result["judge_missed"] == ["invented"]
     assert result["judge_too_strict"] == ["fine but removed"]
+
+
+def test_code_written_section_is_checked_but_not_counted_as_the_writer():
+    sections = _sections(como_funciona=([_sentence("Inibe a COX.", "chembl:mechanism:P:T1:INHIBITOR")], []))
+    sections["sections"].append({"key": "onde_age", "model": "code (bula.writing.tissue_text)", "rejected": [],
+                                 "accepted": [_sentence("O maior nível está no pulmão.", "hpa:G:tissue_consensus")]})
+    result = evaluate_drug(FACTS, sections)
+    assert result["sentences"]["written"] == 1  # only the model's sentence
+    assert result["cost"]["usd"] == 6.0  # priced by the model sections alone
+    assert result["tissue_claims"]["tissues_not_detected"] == ["lung"]  # the code text is still checked
