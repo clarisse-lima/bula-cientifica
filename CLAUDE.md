@@ -105,8 +105,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [x] Validate Open Targets live and turn it on
 - [x] HPA full tissue profile (consensus table) for the body map
 - [ ] Collect all 20 drugs; review warnings with Clarisse
-- [ ] Writing step: prompt + structured output with fact citations (core)
-- [ ] Validation step: reject uncited / unsupported sentences (core)
+- [x] Writing step: prompt + structured output with fact citations (core) — code and offline tests; first live run needs `ANTHROPIC_API_KEY`
+- [ ] Validation step: reject uncited / unsupported sentences (core) — deterministic rules done; judge model for "unsupported" next
 - [ ] Eval: gold set for 20 drugs + metrics in the README (core)
 - [ ] Interactions: FDA CYP substrates/inhibitors table
 - [x] Page prototype (`prototype/`): 3Dmol.js viewer, EBI anatomogram body map, all sections in one page

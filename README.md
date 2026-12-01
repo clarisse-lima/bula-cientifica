@@ -60,6 +60,13 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   model sees short aliases (F1, F2...) instead of long fact IDs, which the code maps back; an alias that
   does not exist is caught as an invalid citation. Clinical-only evidence links are not even sent to the
   writer: they can never explain why a drug works, so the safest rule is not to offer them.
+- **Validation rejects sentences, not sections.** Before a sentence reaches the page, code checks it: it
+  must cite at least one fact, every citation must exist and belong to that section, and it must not
+  state a dose or a dosing schedule ("400 mg", "a cada 8 horas"). A failing sentence is dropped and
+  reported with its reason; the good sentences around it stay. Throwing away a whole section for one bad
+  sentence would waste good text. The risk is a gap in the reasoning, which a rewrite of only the
+  rejected sentences can fix later. Whether a cited fact really supports its sentence is a judgement
+  code cannot make: that is the next check, with a judge model.
 - **The leaflet comes from the label of the form people actually use.** Taking the most recent FDA label
   gave ibuprofen the intravenous product, whose adverse effects and interactions are not those of a tablet.
   Each drug now has a main route (oral, inhalation for salbutamol) and the label must match it. Many
