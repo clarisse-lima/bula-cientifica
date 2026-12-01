@@ -20,7 +20,7 @@ from bula.models import DrugFacts
 from bula.writing.briefs import build_brief
 from bula.writing.judge import judge_section
 from bula.writing.sections import SECTIONS
-from bula.writing.validate import validate_draft
+from bula.writing.validate import drop_dependents, validate_draft
 from bula.writing.writer import write_section
 
 
@@ -45,16 +45,21 @@ def make_client():
     return anthropic.Anthropic(api_key=key, base_url=API_URL)
 
 
-def write_drug(drug: DrugFacts, client: Any, model: str | None = None) -> dict[str, Any]:
+def write_drug(drug: DrugFacts, client: Any, model: str | None = None,
+               only: set[str] | None = None) -> dict[str, Any]:
+    """Write every section with facts, or only the section keys in `only`."""
     sections, warnings, usage_total = [], [], {"input_tokens": 0, "output_tokens": 0}
     facts = {fact.id: fact for fact in drug.facts}
     for spec in SECTIONS:
+        if only is not None and spec.key not in only:
+            continue
         brief = build_brief(drug, spec)
         if brief is None:
             continue
         draft = write_section(client, brief, drug.query, model=model)
         report = validate_draft(draft, brief)
         report, judge_usage = judge_section(client, report, facts, model=model)
+        report = drop_dependents(report, draft.sentences)
         warnings.extend(report.warnings)
         for key in usage_total:
             usage_total[key] += int(draft.usage.get(key) or 0) + int(judge_usage.get(key) or 0)
@@ -72,16 +77,39 @@ def write_drug(drug: DrugFacts, client: Any, model: str | None = None) -> dict[s
     return {"drug": drug.query, "sections": sections, "warnings": warnings, "usage": usage_total}
 
 
+def merge(previous: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
+    """Replace the rewritten sections in a previous result, keep the others, in section order."""
+    by_key = {s["key"]: s for s in previous["sections"]}
+    by_key.update({s["key"]: s for s in new["sections"]})
+    order = [spec.key for spec in SECTIONS]
+    sections = [by_key[key] for key in order if key in by_key]
+    usage = {key: sum(int((s.get("usage") or {}).get(key) or 0) + int((s.get("judge_usage") or {}).get(key) or 0)
+                      for s in sections) for key in ("input_tokens", "output_tokens")}
+    kept_warnings = [w for w in previous["warnings"] if w.split(":")[0] not in {s["key"] for s in new["sections"]}]
+    return {"drug": previous["drug"], "sections": sections, "warnings": kept_warnings + new["warnings"],
+            "usage": usage, "rewritten": sorted({*previous.get("rewritten", []), *(s["key"] for s in new["sections"])})}
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 1:
-        print("usage: python -m bula.writing.pipeline <drug in Portuguese>")
+    """python -m bula.writing.pipeline <drug> [--sections key,key]  (--sections rewrites only those)."""
+    if not argv or len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != "--sections"):
+        print("usage: python -m bula.writing.pipeline <drug in Portuguese> [--sections como_funciona,onde_age]")
         return 2
     name = argv[0].lower()
+    only = set(argv[2].split(",")) if len(argv) == 3 else None
+    unknown = (only or set()) - {spec.key for spec in SECTIONS}
+    if unknown:
+        print(f"unknown section(s): {', '.join(sorted(unknown))}")
+        return 2
     facts_file = Path("out") / f"{name}.facts.json"
     drug = DrugFacts(**json.loads(facts_file.read_text(encoding="utf-8")))
-    result = write_drug(drug, make_client())
     out = Path("out") / f"{name}.sections.json"
+    result = write_drug(drug, make_client(), only=only)
+    run_usage = result["usage"]
+    if only is not None and out.exists():
+        result = merge(json.loads(out.read_text(encoding="utf-8")), result)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    result = {**result, "usage": run_usage}  # print what this run spent
 
     for section in result["sections"]:
         print(f"{section['title']}: {len(section['accepted'])} accepted, {len(section['rejected'])} rejected")

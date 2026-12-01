@@ -184,3 +184,18 @@ def test_approved_uses_come_from_the_label_when_there_is_one(losartan_fetcher):
                          facts=[f for f in drug.facts if not f.kind.startswith("label_")])
     kinds = {f.kind for f in build_brief(no_label, SECTION["para_que_serve"]).facts}
     assert "indication" in kinds
+
+
+def test_rewriting_some_sections_keeps_the_others():
+    from bula.writing.pipeline import merge
+
+    old = {"drug": "x", "warnings": ["interacoes: old warning", "cuidados: kept"], "sections": [
+        {"key": "como_funciona", "accepted": [1], "usage": {"input_tokens": 10, "output_tokens": 1}},
+        {"key": "interacoes", "accepted": [2], "usage": {"input_tokens": 20, "output_tokens": 2}}]}
+    new = {"drug": "x", "warnings": [], "sections": [
+        {"key": "interacoes", "accepted": [3], "usage": {"input_tokens": 5, "output_tokens": 1},
+         "judge_usage": {"input_tokens": 5, "output_tokens": 1}}]}
+    merged = merge(old, new)
+    assert [s["accepted"] for s in merged["sections"]] == [[1], [3]]
+    assert merged["usage"] == {"input_tokens": 20, "output_tokens": 3}
+    assert merged["warnings"] == ["cuidados: kept"] and merged["rewritten"] == ["interacoes"]

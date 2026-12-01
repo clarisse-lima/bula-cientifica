@@ -87,3 +87,32 @@ def validate_draft(draft: SectionDraft, brief: Brief) -> ValidationReport:
     if report.empty:
         report.warnings.append(f"{draft.section}: no sentence passed validation; section left out")
     return report
+
+
+# A sentence that leans on the previous one ("dessa enzima", "esse uso", "por isso").
+REFERS_BACK = re.compile(
+    r"\b(?:dess[ae]s?|ness[ae]s?|ess[ae]s?|dest[ae]s?|nest[ae]s?|isso|disso|nisso|tal|tais|por isso)\b", re.I)
+
+
+def drop_dependents(report: ValidationReport, ordered: list[Sentence]) -> ValidationReport:
+    """After all rejections, also reject sentences that refer back to a rejected one (decision 01/12/2026).
+
+    `ordered` is the section's sentences in the order they were written. A sentence right after a rejected
+    one that refers back to it is rejected as `depends_on_rejected`, and the check carries on down the
+    chain. Runs last, after the deterministic rules and the judge.
+    """
+    rejected_ids = {id(r.sentence) for r in report.rejected}
+    previous_rejected = False
+    for sentence in ordered:
+        if id(sentence) in rejected_ids:
+            previous_rejected = True
+            continue
+        if previous_rejected and sentence in report.accepted and REFERS_BACK.search(sentence.text):
+            report.accepted.remove(sentence)
+            report.rejected.append(Rejection(sentence, ["depends_on_rejected"]))
+            rejected_ids.add(id(sentence))
+            continue  # previous_rejected stays True: the next one is checked too
+        previous_rejected = False
+    if report.empty and not any("left out" in w for w in report.warnings):
+        report.warnings.append(f"{report.section}: no sentence left after removing dependents; section left out")
+    return report
