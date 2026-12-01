@@ -133,7 +133,8 @@ def test_hpa_consensus_profile_is_a_separate_fact_with_every_tissue():
     assert consensus.kind == "tissue_consensus"
 
     profile = consensus.data["ntpm_by_tissue"]
-    assert len(profile) == len(hpa.TISSUES) == 48
+    assert len(profile) == len(hpa.TISSUES) == 50
+    assert "skin" in profile and "stomach" in profile  # HPA's "skin 1" / "stomach 1", renamed
     # Where losartan acts is in the profile, even though HPA does not call it "enhanced".
     assert profile["kidney"] == 17.2
     assert profile["adrenal gland"] == 34.1
@@ -147,7 +148,7 @@ def test_hpa_consensus_profile_is_a_separate_fact_with_every_tissue():
     assert "appendix" in detected and "duodenum" not in detected  # 1.7 and 0.8: either side of 1
     assert all(profile[t] >= 1.0 for t in detected)
     assert len(detected) == sum(1 for v in profile.values() if v >= 1.0)
-    assert fetcher.calls[0][2]["columns"].endswith("t_RNA_vagina")
+    assert fetcher.calls[0][2]["columns"].endswith("t_RNA_skin_1,t_RNA_stomach_1")
 
 
 def test_hpa_unknown_gene_returns_no_facts():

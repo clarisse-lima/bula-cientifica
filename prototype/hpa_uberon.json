@@ -132,6 +132,12 @@
   ],
   "vagina": [
    "UBERON_0000996"
+  ],
+  "skin": [
+   "UBERON_0000014"
+  ],
+  "stomach": [
+   "UBERON_0000945"
   ]
  }
 }

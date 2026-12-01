@@ -48,7 +48,9 @@
   "tongue": "língua",
   "tonsil": "amígdala palatina",
   "urinary bladder": "bexiga",
-  "vagina": "vagina"
+  "vagina": "vagina",
+  "skin": "pele",
+  "stomach": "estômago"
  },
  "mechanisms": {
   "Anandamide amidohydrolase inhibitor": "Inibidor da amida hidrolase de ácidos graxos (FAAH)",
