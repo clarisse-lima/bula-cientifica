@@ -1,8 +1,8 @@
 """Step 4 of the pipeline, judge part: does each cited fact really support its sentence?
 
 Runs after the deterministic rules (validate.py), on the sentences they accepted. One call per section:
-the judge sees each sentence with only the facts it cites, never the writer's prompt or the other facts,
-so its verdict depends on the evidence alone.
+the judge sees the section's sentences and the facts they cite (each fact once, under an alias), never
+the writer's prompt or facts no sentence cites, and judges each sentence only against its own facts.
 
 Decision (01/12/2026): only `supported` reaches the page. `partial` and `unsupported` are rejected with
 the reason `unsupported` and the judge's explanation, because every claim on the page must be sourced in
@@ -27,8 +27,9 @@ JUDGE_EFFORT = "high"
 
 SYSTEM = (
     "You check an educational drug leaflet written in Brazilian Portuguese against its sources.\n"
-    "For each numbered sentence you receive the facts it cites (JSON, often in English). Decide only whether "
-    "the cited facts support the sentence:\n"
+    "You receive facts (JSON, often in English) under aliases, then numbered sentences with the aliases they "
+    "cite. Judge each sentence only against the facts it cites, never against other facts. Decide only "
+    "whether its cited facts support it:\n"
     "- supported: every claim in the sentence is stated in, or directly follows from, the cited facts. "
     "Translation, simplification and lay wording are fine.\n"
     "- partial: some claim in the sentence is not in the cited facts.\n"
@@ -48,11 +49,15 @@ class Judgement(BaseModel):
 
 
 def judge_message(report: ValidationReport, facts: dict[str, Fact]) -> str:
-    blocks = []
-    for n, sentence in enumerate(report.accepted, start=1):
-        cited = "\n".join(json.dumps(fact_payload(facts[fid]), ensure_ascii=False) for fid in sentence.fact_ids)
-        blocks.append(f"Sentence {n}: {sentence.text}\nCited facts:\n{cited}")
-    return "\n\n".join(blocks)
+    """Each cited fact once (long label texts would otherwise repeat for every sentence), then the sentences."""
+    alias: dict[str, str] = {}
+    for sentence in report.accepted:
+        for fact_id in sentence.fact_ids:
+            alias.setdefault(fact_id, f"S{len(alias) + 1}")
+    fact_lines = [json.dumps({"alias": a, **fact_payload(facts[fid])}, ensure_ascii=False) for fid, a in alias.items()]
+    sentence_lines = [f"Sentence {n}: {s.text}\nCites: {', '.join(alias[fid] for fid in s.fact_ids)}"
+                      for n, s in enumerate(report.accepted, start=1)]
+    return "Facts:\n" + "\n".join(fact_lines) + "\n\nSentences:\n" + "\n\n".join(sentence_lines)
 
 
 def apply_judgement(report: ValidationReport, judgement: Judgement | None) -> ValidationReport:

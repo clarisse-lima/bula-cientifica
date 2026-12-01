@@ -19,14 +19,21 @@ def _report(*sentences):
     return ValidationReport("interacoes", accepted=list(sentences))
 
 
-def test_judge_sees_each_sentence_with_only_its_cited_facts():
+def test_judge_sees_each_cited_fact_once_and_which_sentence_cites_what():
     report = _report(Sentence("O ibuprofeno reduz o efeito dos diuréticos.", [DIURETICS.id]),
+                     Sentence("Os diuréticos perdem efeito.", [DIURETICS.id]),
                      Sentence("O ibuprofeno eleva o lítio no sangue.", [LITHIUM.id]))
     message = judge_message(report, FACTS)
-    first, second = message.split("\n\nSentence 2:")
-    assert "furosemide" in first and "lithium" not in first
-    assert "lithium" in second and "furosemide" not in second
+    assert message.count("furosemide") == 1  # cited twice, shown once
+    assert "Sentence 1: O ibuprofeno reduz o efeito dos diuréticos.\nCites: S1" in message
+    assert "Sentence 2: Os diuréticos perdem efeito.\nCites: S1" in message
+    assert "Sentence 3: O ibuprofeno eleva o lítio no sangue.\nCites: S2" in message
     assert "openfda:label" not in message  # facts are shown by content, not by ID
+
+
+def test_judge_never_sees_facts_no_sentence_cites():
+    message = judge_message(_report(Sentence("A.", [DIURETICS.id])), FACTS)
+    assert "lithium" not in message
 
 
 def test_only_supported_sentences_stay():

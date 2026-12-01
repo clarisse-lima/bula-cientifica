@@ -39,7 +39,7 @@ def test_hpa_enhanced_classification_never_reaches_the_writer(losartan_fetcher):
     for spec in SECTIONS:
         brief = build_brief(drug, spec)
         assert not brief or "tissue_expression" not in {f.kind for f in brief.facts}
-    assert {f.kind for f in build_brief(drug, SECTION["onde_age"]).facts} == {"tissue_consensus"}
+    assert {f.kind for f in build_brief(drug, SECTION["onde_age"]).facts} == {"target", "tissue_consensus"}
 
 
 def test_evidence_links_reach_the_writer_without_scores(losartan_fetcher):
