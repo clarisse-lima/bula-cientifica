@@ -14,9 +14,10 @@ def test_mechanism_is_queried_by_parent_id(losartan_fetcher):
     assert url.endswith("/mechanism.json")
     assert params == {"parent_molecule_chembl_id": "CHEMBL191"}
     # The record lives under the salt (losartan potassium), not the parent: keep that visible.
-    assert facts[0].data["recorded_under"] == "CHEMBL995"
+    assert facts[0].data["recorded_under"] == ["CHEMBL995"]
     assert facts[0].data["action_type"] == "ANTAGONIST"
-    assert facts[0].id == "chembl:mechanism:220"
+    assert facts[0].data["chembl_record_ids"] == [220]
+    assert facts[0].id == "chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST"
 
 
 def test_dipyrone_mechanism_found_through_metamizole_parent():
@@ -24,7 +25,7 @@ def test_dipyrone_mechanism_found_through_metamizole_parent():
     facts = chembl.mechanisms(fetcher, "CHEMBL461522")
     assert len(facts) == 1
     assert facts[0].data["mechanism_of_action"] == "Cyclooxygenase inhibitor"
-    assert facts[0].data["recorded_under"] == "CHEMBL3989803"
+    assert facts[0].data["recorded_under"] == ["CHEMBL3989803"]
 
 
 def test_paracetamol_keeps_all_three_mechanisms_and_sorts_pubmed_first():
@@ -50,7 +51,30 @@ def test_pagination_follows_next_link():
         f"{CHEMBL}/mechanism.json": page_1,
         "https://www.ebi.ac.uk/chembl/api/data/mechanism.json?offset=20": page_2,
     })
-    assert [f.id for f in chembl.mechanisms(fetcher, "P")] == ["chembl:mechanism:1", "chembl:mechanism:2"]
+    assert [f.id for f in chembl.mechanisms(fetcher, "P")] == ["chembl:mechanism:P:T1:X", "chembl:mechanism:P:T2:X"]
+
+
+def test_same_mechanism_recorded_per_salt_becomes_one_fact():
+    # Real response: clopidogrel has 4 records of the same P2Y12 antagonism, one per salt.
+    fetcher = FakeFetcher({f"{CHEMBL}/mechanism.json": load("chembl_mechanism_clopidogrel.json")})
+    [fact] = chembl.mechanisms(fetcher, "CHEMBL1771")
+    assert fact.id == "chembl:mechanism:CHEMBL1771:CHEMBL2001:ANTAGONIST"
+    assert fact.data["chembl_record_ids"] == [1501, 9915, 9963, 10003]
+    assert fact.data["recorded_under"] == ["CHEMBL1083385", "CHEMBL6068338", "CHEMBL6068333", "CHEMBL6068343"]
+    assert fact.data["comments"] == ["Irreversible inhibitor"]
+    # References from every record are kept, without duplicates.
+    types = [ref["type"] for ref in fact.data["references"]]
+    assert "DailyMed" in types and "EMA" in types
+    keys = [(ref["type"], ref["id"]) for ref in fact.data["references"]]
+    assert len(keys) == len(set(keys))
+
+
+def test_different_mechanisms_are_never_merged():
+    records = [{"mec_id": n, "mechanism_of_action": "Cyclooxygenase inhibitor", "action_type": action,
+                "target_chembl_id": target, "molecule_chembl_id": "M"}
+               for n, action, target in [(1, "INHIBITOR", "T1"), (2, "INHIBITOR", "T2"), (3, "AGONIST", "T1")]]
+    fetcher = FakeFetcher({f"{CHEMBL}/mechanism.json": {"mechanisms": records}})
+    assert len(chembl.mechanisms(fetcher, "P")) == 3
 
 
 def test_target_extracts_accession_gene_and_pdb_structures(losartan_fetcher):

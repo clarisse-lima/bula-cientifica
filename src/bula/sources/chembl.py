@@ -56,28 +56,45 @@ def _sort_refs(refs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def mechanisms(fetcher: Fetcher, parent_id: str) -> list[Fact]:
+    """One fact per distinct mechanism: same mechanism, action type and target (decision 01/12/2026).
+
+    ChEMBL records the same mechanism once per salt or form (amlodipine: maleate, besylate,
+    benzoate). Those records are merged into one fact that keeps every record ID, every form it
+    was recorded under, and the union of their references. Mechanisms that really differ stay
+    separate (paracetamol keeps 3: COX, FAAH, TRPV1).
+    """
     records = _paginate(
         fetcher, f"{API}/mechanism.json", {"parent_molecule_chembl_id": parent_id}, "mechanisms"
     )
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for record in sorted(records, key=lambda rec: rec["mec_id"]):
+        key = (record["mechanism_of_action"], record["action_type"], record["target_chembl_id"])
+        groups.setdefault(key, []).append(record)
+
     facts = []
-    for record in records:
-        refs = _sort_refs(record.get("mechanism_refs") or [])
+    for (mechanism, action_type, target_id), group in groups.items():
+        refs: dict[tuple[Any, Any], dict[str, Any]] = {}
+        for record in group:
+            for ref in record.get("mechanism_refs") or []:
+                refs.setdefault((ref.get("ref_type"), ref.get("ref_id")), ref)
+        comments = list(dict.fromkeys(r["mechanism_comment"] for r in group if r.get("mechanism_comment")))
         facts.append(
             Fact(
-                id=f"chembl:mechanism:{record['mec_id']}",
+                id=f"chembl:mechanism:{parent_id}:{target_id}:{action_type}",
                 source="chembl",
                 kind="mechanism",
                 url=_report_card(parent_id),
                 data={
-                    "mechanism_of_action": record["mechanism_of_action"],
-                    "action_type": record["action_type"],
-                    "target_chembl_id": record["target_chembl_id"],
-                    "recorded_under": record["molecule_chembl_id"],  # salt/form the record belongs to
-                    "comment": record.get("mechanism_comment"),
-                    "direct_interaction": bool(record.get("direct_interaction")),
+                    "mechanism_of_action": mechanism,
+                    "action_type": action_type,
+                    "target_chembl_id": target_id,
+                    "chembl_record_ids": [record["mec_id"] for record in group],
+                    "recorded_under": list(dict.fromkeys(r["molecule_chembl_id"] for r in group)),  # salts/forms
+                    "comments": comments,
+                    "direct_interaction": all(bool(r.get("direct_interaction")) for r in group),
                     "references": [
                         {"type": ref.get("ref_type"), "id": ref.get("ref_id"), "url": ref.get("ref_url")}
-                        for ref in refs
+                        for ref in _sort_refs(list(refs.values()))
                     ],
                 },
             )
