@@ -65,3 +65,67 @@ def test_links_without_level_or_clinical_only_are_left_out():
 
 def test_section_without_facts_has_no_brief():
     assert build_brief(DrugFacts(query="x", inn="x"), SECTION["interacoes"]) is None
+
+
+# --- Writer (with a fake client: no network, no API key) -------------------------------------
+
+from types import SimpleNamespace  # noqa: E402
+
+from bula.writing.writer import WrittenSection, WrittenSentence, write_section  # noqa: E402
+
+
+class FakeClient:
+    """Stands in for anthropic.Anthropic: records the request and returns a canned answer."""
+
+    def __init__(self, parsed=None, stop_reason="end_turn"):
+        self.requests = []
+        outer = self
+
+        class Messages:
+            def parse(self, **kwargs):
+                outer.requests.append(kwargs)
+                return SimpleNamespace(parsed_output=parsed, stop_reason=stop_reason, model=kwargs["model"],
+                                       usage={"input_tokens": 100, "output_tokens": 50})
+
+        self.beta = SimpleNamespace(messages=Messages())
+
+
+def _mechanism_brief(losartan_fetcher):
+    return build_brief(_losartan(losartan_fetcher), SECTION["como_funciona"])
+
+
+def test_writer_maps_aliases_to_fact_ids_and_flags_unknown_ones(losartan_fetcher):
+    brief = _mechanism_brief(losartan_fetcher)
+    parsed = WrittenSection(sentences=[
+        WrittenSentence(text="Segundo o ChEMBL, a losartana bloqueia o receptor AT1.", cites=["F1", "F2"]),
+        WrittenSentence(text="Frase com citação inventada.", cites=["F1", "F99"]),
+    ])
+    draft = write_section(FakeClient(parsed), brief, "losartana", model="test-model")
+
+    assert draft.section == "como_funciona" and draft.model == "test-model"
+    first, second = draft.sentences
+    assert first.fact_ids == [brief.alias_to_id["F1"], brief.alias_to_id["F2"]]
+    assert first.unknown_citations == []
+    assert second.fact_ids == [brief.alias_to_id["F1"]]
+    assert second.unknown_citations == ["F99"]  # left for the validation step to reject
+
+
+def test_writer_request_carries_rules_facts_and_structured_output(losartan_fetcher, monkeypatch):
+    monkeypatch.setenv("MODEL", "model-from-env")
+    client = FakeClient(WrittenSection(sentences=[]))
+    write_section(client, _mechanism_brief(losartan_fetcher), "losartana")
+    request = client.requests[0]
+
+    assert request["model"] == "model-from-env"  # CLAUDE.md: model from the MODEL env var
+    assert request["output_format"] is WrittenSection
+    assert request["fallbacks"] == "default"
+    prompt = request["messages"][0]["content"]
+    assert "Section: Como funciona" in prompt and "segundo o ChEMBL" in prompt
+    assert '"alias": "F1"' in prompt and "chembl:mechanism" not in prompt
+    system = request["system"][0]["text"]
+    assert "Never state a dose" in system and "Brazilian Portuguese" in system
+
+
+def test_writer_refusal_gives_an_empty_draft(losartan_fetcher):
+    draft = write_section(FakeClient(None, stop_reason="refusal"), _mechanism_brief(losartan_fetcher), "losartana")
+    assert draft.refused and draft.sentences == []
