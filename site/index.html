@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bula científica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { --paper: #f6f8f9; --sheet: #ffffff; --ink: #172026; --muted: #56636c; --rule: #dde3e6;
+  --accent: #1d5c63; --accent-soft: #e1eff0; --note: #fff5d8; --note-ink: #6b5310; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --paper: #0f1416; --sheet: #161d20; --ink: #e3e9ec;
+  --muted: #98a6ad; --rule: #273236; --accent: #7cc6cc; --accent-soft: #19302f; --note: #2a2414; --note-ink: #e9cf86; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) max(5vw, 16px); }
+h1 { font: 650 clamp(34px, 5vw, 48px)/1.05 "Source Serif 4", Georgia, serif; letter-spacing: -.02em; margin: 0 0 12px; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+.note { background: var(--note); color: var(--note-ink); border-radius: 8px; padding: 12px 16px; font-size: 14px; margin: 0 0 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 4px; background: var(--sheet); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 18px; color: inherit; text-decoration: none; min-height: 44px; }
+.card:hover, .card:focus-visible { border-color: var(--accent); outline: none; background: var(--accent-soft); }
+.name { font: 650 22px/1.2 "Source Serif 4", Georgia, serif; }
+.inn { color: var(--muted); font-size: 14px; }
+.meta { color: var(--accent); font-size: 13px; margin-top: 6px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>Bula científica</h1>
+<p class="lede">Como cada medicamento funciona, da molécula ao corpo: alvos, proteína em 3D, onde o alvo está
+no organismo, usos aprovados, efeitos adversos e interações. Cada frase traz a fonte que a sustenta.</p>
+<p class="note">Conteúdo educativo e científico. Não é orientação médica, não traz doses nem recomendações
+pessoais. Converse com um médico ou farmacêutico sobre qualquer medicamento.</p>
+<div class="grid"><a class="card" href="losartana/"><span class="name">Losartana</span><span class="inn">Losartan</span><span class="meta">34 fatos com fonte · 81 frases validadas</span></a><a class="card" href="ibuprofeno/"><span class="name">Ibuprofeno</span><span class="inn">Ibuprofen</span><span class="meta">93 fatos com fonte · 90 frases validadas</span></a><a class="card" href="paracetamol/"><span class="name">Paracetamol</span><span class="inn">Acetaminophen</span><span class="meta">97 fatos com fonte · 33 frases validadas</span></a><a class="card" href="omeprazol/"><span class="name">Omeprazol</span><span class="inn">Omeprazole</span><span class="meta">45 fatos com fonte · 106 frases validadas</span></a><a class="card" href="clopidogrel/"><span class="name">Clopidogrel</span><span class="inn">Clopidogrel</span><span class="meta">41 fatos com fonte · 82 frases validadas</span></a></div>
+<footer>5 medicamentos publicados · atualizado em 01/12/2026 ·
+<a href="https://github.com/clarisse-lima/bula-cientifica">código e metodologia no GitHub</a></footer>
+</main>
+</body>
+</html>
