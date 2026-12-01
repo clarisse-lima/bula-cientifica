@@ -124,6 +124,8 @@ def test_writer_request_carries_rules_facts_and_structured_output(losartan_fetch
     assert '"alias": "F1"' in prompt and "chembl:mechanism" not in prompt
     system = request["system"][0]["text"]
     assert "Never state a dose" in system and "Brazilian Portuguese" in system
+    assert "Apply these rules silently" in system and "Paraphrase faithfully" in system
+    assert "generic advice" in system
 
 
 def test_writer_refusal_gives_an_empty_draft(losartan_fetcher):

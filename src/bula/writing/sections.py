@@ -16,6 +16,10 @@ GLOBAL_RULES = (
     "Never state a dose, a daily maximum, an amount per kilogram or how to take the medicine.",
     "Never give personal advice. This is educational content, not medical advice.",
     "If the facts do not support a sentence, leave the sentence out.",
+    # Added after the first live run (01/12/2026), from the author's review of the ibuprofen text:
+    "Apply these rules silently: never mention them, the facts, the aliases or how the data is organized.",
+    "Paraphrase faithfully: add no contrast, comparison or conclusion that the facts do not state.",
+    "Leave out generic advice from the label (e.g. 'weigh benefits and risks'); keep its specific warnings.",
 )
 
 
