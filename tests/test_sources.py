@@ -324,3 +324,37 @@ def test_opentargets_evidence_level_takes_the_strongest_present():
     assert level(("literature", 0.3), ("animal_model", 0.0)) == "literature_only"  # zero = absent
     assert level(("clinical", 0.5), ("rna_expression", 0.8)) == "clinical_only"
     assert level() is None
+
+
+class _RouteFetcher:
+    """openFDA answers differently with and without the route filter."""
+
+    def __init__(self, with_route, without_route):
+        self.with_route, self.without_route, self.queries = with_route, without_route, []
+
+    def get_json(self, url, params=None):
+        self.queries.append(params["search"])
+        return self.with_route if "openfda.route" in params["search"] else self.without_route
+
+
+def _label(set_id, route, **sections):
+    return {"set_id": set_id, "effective_time": "20260101",
+            "openfda": {"generic_name": ["IBUPROFEN"], "route": [route]},
+            "mechanism_of_action": ["COX inhibitor."], **sections}
+
+
+def test_openfda_picks_the_label_of_the_main_route():
+    oral = _label("oral-1", "ORAL")
+    fetcher = _RouteFetcher({"results": [oral]}, {"results": [_label("iv-1", "INTRAVENOUS"), oral]})
+    facts = openfda.label_sections(fetcher, "ibuprofen", "ORAL")
+    assert 'openfda.route:"ORAL"' in fetcher.queries[0]
+    assert all(":oral-1:" in f.id for f in facts)
+    assert facts[0].data["route"] == ["ORAL"] and facts[0].data["route_matched"] is True
+
+
+def test_openfda_falls_back_to_any_route_and_says_so():
+    fetcher = _RouteFetcher({"results": []}, {"results": [_label("iv-1", "INTRAVENOUS")]})
+    facts = openfda.label_sections(fetcher, "ibuprofen", "ORAL")
+    assert len(fetcher.queries) == 2
+    assert facts[0].data["route_matched"] is False
+    assert facts[0].data["wanted_route"] == "ORAL"

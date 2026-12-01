@@ -121,10 +121,18 @@ def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = True) -> DrugF
                 result.warnings.append(f"hpa: no expression data for {gene}")
 
     if drug.get("fda_name"):
-        label_facts = safely("openfda label", lambda: openfda.label_sections(fetcher, drug["fda_name"])) or []
+        label_facts = safely(
+            "openfda label",
+            lambda: openfda.label_sections(fetcher, drug["fda_name"], drug.get("fda_route")),
+        ) or []
         add(label_facts)
         if not label_facts:
             result.warnings.append(f"openfda: no single-ingredient label for {drug['fda_name']}")
+        elif not label_facts[0].data["route_matched"]:
+            result.warnings.append(
+                f"openfda: no label for the main route ({drug['fda_route']}); "
+                f"using a {'/'.join(label_facts[0].data['route']) or 'unknown'} label"
+            )
     else:
         result.warnings.append("openfda: not approved in the US, no FDA label")
 
