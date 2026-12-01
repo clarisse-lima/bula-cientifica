@@ -63,6 +63,8 @@ def test_refused_section_is_reported():
 @pytest.mark.parametrize("text", [
     "Tome 400 mg.", "até 3,2 g por dia", "10 mg/kg", "0,5 mL", "5.000 UI", "duas vezes ao dia",
     "1 vez por dia", "a cada 8 horas", "de 12 em 12 horas", "4000 mg em 24 horas",
+    "Tome 2 comprimidos por dia.", "Use 20 gotas a cada 8 h.", "uma cápsula ao deitar", "dois jatos",
+    "meio comprimido", "1 sachê", "de 6 em 6 h",
 ])
 def test_doses_and_schedules_are_caught(text):
     assert mentions_dose(text)
@@ -71,7 +73,8 @@ def test_doses_and_schedules_are_caught(text):
 @pytest.mark.parametrize("text", [
     "Mais de 5% dos pacientes tiveram náusea.", "A COX-2 é detectada em 40 de 48 tecidos.",
     "O receptor AT1 fica nos vasos.", "Detectado com pelo menos 1 nTPM.", "Usado desde 1969.",
-    "A meia-vida é de cerca de 2 horas.",
+    "A meia-vida é de cerca de 2 horas.", "O pico ocorre em 1 a 2 horas.", "A COX-1 e a COX-2 são inibidas.",
+    "Cerca de 2 em cada 100 pessoas relataram tontura.",
 ])
 def test_non_dose_numbers_are_not_flagged(text):
     assert not mentions_dose(text)
