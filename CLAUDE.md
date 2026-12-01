@@ -78,6 +78,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - `scripts/check_sources.py` hits the live APIs (no cache). Run it after changing a client.
 - Open Targets (GraphQL, POST only) is validated live and on in `collect`. ChEMBL indications use EFO IDs,
   Open Targets uses MONDO: match through `obsoleteTerms` / `dbXRefs` and show both disease names.
+- `prototype/render_page.py` renders one static page per drug from `out/<drug>.facts.json` into `out/pages/<drug>/`.
+  Hand-written Portuguese terms and the tissue → UBERON map live in `prototype/*.json` (Clarisse reviews them).
 - Anthropic Python SDK for the writing step. Model from env var `MODEL`. `response.content` is a list
   of blocks: read them by `block.type`, never assume `content[0]` is text.
 
@@ -107,6 +109,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [ ] Validation step: reject uncited / unsupported sentences (core)
 - [ ] Eval: gold set for 20 drugs + metrics in the README (core)
 - [ ] Interactions: FDA CYP substrates/inhibitors table
-- [ ] Frontend: Mol* viewer, body map, Reactome diagram
+- [x] Page prototype (`prototype/`): 3Dmol.js viewer, EBI anatomogram body map, all sections in one page
+- [ ] Frontend: final site (decide 3Dmol.js vs Mol*), Reactome diagram
+- [ ] Portuguese disease and pathway names from a sourced translation (DeCS/BIREME?)
 - [ ] Deploy with a live link
 - [ ] README complete: demo GIF, architecture diagram, technical decisions, eval results, limitations
