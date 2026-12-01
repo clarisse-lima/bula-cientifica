@@ -1,0 +1,137 @@
+{
+ "_about": "HPA consensus tissue -> UBERON ids drawn in the EBI anatomogram (prototype/assets/anatomogram). An empty list means the tissue has no shape in the drawing and is shown only in the tissue list. Mapping written by hand on 01/12/2026; to be reviewed by the author.",
+ "tissues": {
+  "adipose tissue": [
+   "UBERON_0001013"
+  ],
+  "adrenal gland": [
+   "UBERON_0002369"
+  ],
+  "amygdala": [
+   "UBERON_0001876"
+  ],
+  "appendix": [
+   "UBERON_0001154"
+  ],
+  "basal ganglia": [],
+  "blood vessel": [
+   "UBERON_0001981"
+  ],
+  "bone marrow": [
+   "UBERON_0002371"
+  ],
+  "breast": [
+   "UBERON_0000310"
+  ],
+  "cerebellum": [
+   "UBERON_0002037"
+  ],
+  "cerebral cortex": [
+   "UBERON_0000956"
+  ],
+  "cervix": [
+   "UBERON_0000002"
+  ],
+  "choroid plexus": [],
+  "colon": [
+   "UBERON_0001155"
+  ],
+  "duodenum": [
+   "UBERON_0002114"
+  ],
+  "epididymis": [
+   "UBERON_0001301"
+  ],
+  "esophagus": [
+   "UBERON_0001043"
+  ],
+  "fallopian tube": [
+   "UBERON_0003889"
+  ],
+  "gallbladder": [
+   "UBERON_0002110"
+  ],
+  "heart muscle": [
+   "UBERON_0000948"
+  ],
+  "hippocampal formation": [
+   "UBERON_0002421"
+  ],
+  "hypothalamus": [],
+  "kidney": [
+   "UBERON_0002113"
+  ],
+  "liver": [
+   "UBERON_0002107"
+  ],
+  "lung": [
+   "UBERON_0002048"
+  ],
+  "lymph node": [
+   "UBERON_0000029"
+  ],
+  "midbrain": [],
+  "ovary": [
+   "UBERON_0000992"
+  ],
+  "pancreas": [
+   "UBERON_0001264"
+  ],
+  "parathyroid gland": [],
+  "pituitary gland": [
+   "UBERON_0000007"
+  ],
+  "placenta": [
+   "UBERON_0001987"
+  ],
+  "prostate": [
+   "UBERON_0002367"
+  ],
+  "rectum": [
+   "UBERON_0001052"
+  ],
+  "retina": [
+   "UBERON_0000966"
+  ],
+  "salivary gland": [
+   "UBERON_0001044"
+  ],
+  "seminal vesicle": [
+   "UBERON_0000998"
+  ],
+  "skeletal muscle": [
+   "UBERON_0001134"
+  ],
+  "small intestine": [
+   "UBERON_0002108"
+  ],
+  "smooth muscle": [
+   "UBERON_0001135"
+  ],
+  "spinal cord": [
+   "UBERON_0002240"
+  ],
+  "spleen": [
+   "UBERON_0002106"
+  ],
+  "testis": [
+   "UBERON_0000473"
+  ],
+  "thymus": [],
+  "thyroid gland": [
+   "UBERON_0002046"
+  ],
+  "tongue": [
+   "UBERON_0001723"
+  ],
+  "tonsil": [
+   "UBERON_0002372"
+  ],
+  "urinary bladder": [
+   "UBERON_0001255"
+  ],
+  "vagina": [
+   "UBERON_0000996"
+  ]
+ }
+}

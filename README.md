@@ -3,14 +3,15 @@
 An interactive scientific drug leaflet. For each medicine: how it works, from the molecule to the
 body, in text and visuals, with every claim linked to its source.
 
-> Status: **data layer (step 1 of 5)**. Collects sourced facts about a drug from open databases.
-> Text generation, evals and the visual page come next. Educational project: not medical advice.
+> Status: **data layer done (steps 1–2), page prototype ready**. Collects sourced facts about a drug from
+> open databases and renders a prototype page (`prototype/`). Text generation and evals come next.
+> Educational project: not medical advice.
 
 ## How it works
 
 ```
 fetch  ->  normalize into facts  ->  write text from facts only  ->  validate citations  ->  render
-(done)          (done)                    (next)                       (next)              (next)
+(done)          (done)                    (next)                       (next)            (prototype)
 ```
 
 Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST`) and a link.
@@ -19,10 +20,11 @@ The writing step may only use facts, and every sentence must cite them.
 | What | Source |
 |-|-|
 | Mechanism of action, targets, indications | ChEMBL (single source of truth for mechanism in v1) |
-| 3D structure of the target, with confidence | AlphaFold DB |
+| 3D structure of the target, with confidence | AlphaFold DB; drug-bound structures from PDBe |
 | Pathways | Reactome |
 | Tissue expression | Human Protein Atlas |
-| Label: adverse reactions, interactions, boxed warnings | openFDA |
+| Label: every leaflet section except dosing | openFDA |
+| Body map drawing | EBI Expression Atlas anatomogram (CC BY 4.0) |
 | Target–disease evidence | Open Targets |
 
 ## Run it locally (Windows / PowerShell)
@@ -35,6 +37,8 @@ pip install -e ".[dev]"
 pytest                                  # offline tests with recorded responses
 python scripts/check_sources.py         # live check: do the APIs still answer as expected?
 python -m bula.collect losartana        # collect facts -> out/losartana.facts.json
+python prototype/render_page.py losartana             # prototype page -> out/pages/losartana/
+python -m http.server --directory out/pages/losartana 8000   # open http://localhost:8000
 ```
 
 ## Technical decisions

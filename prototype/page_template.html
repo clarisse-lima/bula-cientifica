@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%%TITLE%%</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one leaflet column; the 3D viewer and the body map are the visual anchors. */
+:root {
+  --paper: #f6f8f9; --sheet: #ffffff; --ink: #172026; --muted: #56636c; --rule: #dde3e6;
+  --accent: #1d5c63; --accent-soft: #e1eff0; --note: #fff5d8; --note-ink: #6b5310;
+  --gen: #1f7a4d; --gen-bg: #e2f3ea; --lit: #8a5a00; --lit-bg: #fbefd5; --cli: #8c3b3b; --cli-bg: #f6e3e3;
+  --on: #1d8a94; --off: #d7dfe3; --off-fg: #6f7d84; --body-line: #aab7bd; --viewer: #ffffff;
+  --display: "Source Serif 4", Georgia, serif; --text: "Inter", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1416; --sheet: #161d20; --ink: #e3e9ec; --muted: #98a6ad; --rule: #273236;
+  --accent: #7cc6cc; --accent-soft: #19302f; --note: #2a2414; --note-ink: #e9cf86;
+  --gen: #7fd3a5; --gen-bg: #173326; --lit: #f0c46a; --lit-bg: #33280f; --cli: #f0a0a0; --cli-bg: #3a1d1d;
+  --on: #3fb7c1; --off: #2c383d; --off-fg: #7d8b92; --body-line: #5d6d74; --viewer: #11181b; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0f1416; --sheet: #161d20; --ink: #e3e9ec; --muted: #98a6ad; --rule: #273236;
+  --accent: #7cc6cc; --accent-soft: #19302f; --note: #2a2414; --note-ink: #e9cf86;
+  --gen: #7fd3a5; --gen-bg: #173326; --lit: #f0c46a; --lit-bg: #33280f; --cli: #f0a0a0; --cli-bg: #3a1d1d;
+  --on: #3fb7c1; --off: #2c383d; --off-fg: #7d8b92; --body-line: #5d6d74; --viewer: #11181b; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 900px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+.masthead { display: grid; gap: 10px; }
+.eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 650 clamp(34px, 6vw, 48px)/1.05 var(--display); margin: 0; }
+h1 small { display: block; font: 400 16px/1.4 var(--text); color: var(--muted); margin-top: 8px; }
+.disclaimer { font-size: 13px; color: var(--muted); max-width: 70ch; margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; }
+nav a { font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; text-decoration: none; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 22px clamp(16px, 4vw, 28px); display: grid; gap: 14px; min-width: 0; }
+section > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+h2 { font: 650 24px/1.2 var(--display); margin: 0; text-wrap: balance; }
+h4 { font: 600 14.5px/1.4 var(--text); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.layer { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; }
+.layer.bula { background: var(--gen-bg); color: var(--gen); }
+.layer.sci { background: var(--accent-soft); color: var(--accent); }
+.cite { font: 400 11.5px/1.3 var(--mono); color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor; overflow-wrap: anywhere; }
+.small { font-size: 13px; color: var(--muted); }
+.tag { font-size: 12px; background: var(--lit-bg); color: var(--lit); padding: 1px 7px; border-radius: 99px; margin-left: 6px; }
+.mechs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mechs li { display: grid; gap: 2px; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { font: 500 13.5px var(--text); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+select { font: 500 13.5px var(--text); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.viewer-wrap { position: relative; }
+#viewer { position: relative; width: 100%; height: clamp(300px, 55vw, 440px); border-radius: 8px; overflow: hidden; background: var(--viewer); border: 1px solid var(--rule); }
+.viewer-msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); font-size: 14px; max-width: none; }
+.cap { display: grid; gap: 6px; }
+.warn-inline { color: var(--lit); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.sw-on { background: var(--on); } .sw-off { background: var(--off); }
+.bodymap { display: grid; grid-template-columns: minmax(170px, 280px) 1fr; gap: 20px; align-items: start; }
+#anatomogram { min-height: 300px; }
+#anatomogram svg { width: 100%; height: auto; max-height: 560px; display: block; }
+#anatomogram svg [id^="UBERON_"] { cursor: default; }
+#anatomogram .on, #anatomogram .on * { fill: var(--on) !important; fill-opacity: .9 !important; stroke: var(--on) !important; cursor: pointer; }
+#anatomogram .off, #anatomogram .off * { fill: var(--off) !important; fill-opacity: .9 !important; stroke: var(--body-line) !important; stroke-width: .15 !important; cursor: pointer; }
+#anatomogram .sel, #anatomogram .sel * { stroke: var(--ink) !important; stroke-width: .5 !important; }
+.bodyside { display: grid; gap: 10px; min-width: 0; }
+.organ-info { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; min-height: 44px; max-width: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.t { font-size: 12px; padding: 2px 7px; border-radius: 4px; background: var(--off); color: var(--off-fg); }
+.t.on { background: var(--on); color: var(--sheet); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.lv { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.lv-gen { background: var(--gen-bg); color: var(--gen); } .lv-lit { background: var(--lit-bg); color: var(--lit); }
+.lv-cli { background: var(--cli-bg); color: var(--cli); }
+.levels { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.note { background: var(--note); color: var(--note-ink); border-radius: 8px; padding: 12px 14px; font-size: 14px; max-width: 72ch; }
+.note-k { display: block; font: 500 11px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 6px; }
+.label { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.label.boxed { border: 1.5px solid var(--ink); border-radius: 8px; padding: 12px 14px; }
+.raw { font-size: 13.5px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+.src { font-size: 12px; color: var(--muted); }
+.paths { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+footer { font-size: 12.5px; color: var(--muted); display: grid; gap: 4px; }
+footer a { color: inherit; }
+@media (max-width: 600px) { .bodymap { grid-template-columns: 1fr; } #anatomogram svg { max-height: 420px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <span class="eyebrow">Protótipo · %%N%% fatos coletados · texto ainda sem o passo de escrita</span>
+    <h1>%%NAME%%<small>%%INN%% · ChEMBL %%PARENT%%</small></h1>
+    <p class="disclaimer">Conteúdo educativo, não é orientação médica e não traz doses. Cada código azul é o ID de um fato e leva à fonte.</p>
+    <nav>%%NAV%%</nav>
+  </div>
+  %%SECTIONS%%
+  <footer>
+    <span>Fontes: ChEMBL, Open Targets, Human Protein Atlas, Reactome, AlphaFold DB, PDBe e openFDA.</span>
+    <span>Anatomograma: <a href="https://github.com/ebi-gene-expression-group/anatomogram" target="_blank" rel="noopener">EBI Expression Atlas</a>, CC BY 4.0. Modelos de proteína: AlphaFold DB, CC BY 4.0.</span>
+  </footer>
+</div>
+<script src="%%MOL_JS%%"></script>
+<script>
+const D = %%DATA%%;
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const select = (buttons, chosen) => buttons.forEach(b => b.setAttribute("aria-selected", String(b === chosen)));
+
+// ---------------- body map
+const anat = document.getElementById("anatomogram");
+if (anat) {
+  let gene = Object.keys(D.body)[0], sex = "female", selectedTissue = null;
+  const byUberon = {};
+  Object.entries(D.uberon).forEach(([t, ids]) => ids.forEach(id => (byUberon[id] = t)));
+  const svgCache = {};
+  const info = t => {
+    const g = D.body[gene], v = g.ntpm[t];
+    if (v === undefined) return `<strong>${cap(D.pt[t] || t)}</strong>: sem medida no HPA`;
+    return `<strong>${cap(D.pt[t] || t)}</strong>: ${gene} ${g.detected.includes(t) ? "detectado" : "não detectado"} (${fmt(v)} nTPM)`;
+  };
+  function paint() {
+    const g = D.body[gene];
+    anat.querySelectorAll(".on, .off, .sel").forEach(el => el.classList.remove("on", "off", "sel"));
+    Object.entries(D.uberon).forEach(([t, ids]) => ids.forEach(id => {
+      const el = anat.querySelector(`[id="${id}"]`);
+      if (el && g.ntpm[t] !== undefined) el.classList.add(g.detected.includes(t) ? "on" : "off");
+      if (el && t === selectedTissue) el.classList.add("sel");
+    }));
+    const all = Object.keys(g.ntpm).sort((a, b) => (D.pt[a] || a).localeCompare(D.pt[b] || b, "pt"));
+    document.getElementById("chips").innerHTML = all.map(t =>
+      `<span class="t${g.detected.includes(t) ? " on" : ""}" title="${fmt(g.ntpm[t])} nTPM">${D.pt[t] || t}</span>`).join("");
+    document.getElementById("count").textContent = `${gene} detectado em ${g.detected.length} de ${all.length} tecidos`;
+    if (selectedTissue) document.getElementById("organ-info").innerHTML = info(selectedTissue);
+  }
+  async function loadSex(s) {
+    sex = s;
+    try {
+      svgCache[s] ??= await fetch(`homo_sapiens.${s}.svg`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      anat.innerHTML = svgCache[s].slice(svgCache[s].indexOf("<svg"));
+      paint();
+    } catch (err) { anat.textContent = "Não foi possível carregar o mapa do corpo."; }
+  }
+  const pick = ev => {
+    const el = ev.target.closest('[id^="UBERON_"]');
+    if (!el || !byUberon[el.id]) return;
+    selectedTissue = byUberon[el.id];
+    document.getElementById("organ-info").innerHTML = info(selectedTissue);
+    paint();
+  };
+  anat.addEventListener("mouseover", pick);
+  anat.addEventListener("click", pick);
+  document.querySelectorAll("[data-gene]").forEach(b => b.addEventListener("click", () => {
+    gene = b.dataset.gene; select(document.querySelectorAll("[data-gene]"), b); paint(); }));
+  document.getElementById("gene-select")?.addEventListener("change", ev => { gene = ev.target.value; paint(); });
+  document.querySelectorAll("[data-sex]").forEach(b => b.addEventListener("click", () => {
+    select(document.querySelectorAll("[data-sex]"), b); loadSex(b.dataset.sex); }));
+  loadSex(sex);
+}
+
+// ---------------- 3D viewer
+const viewerEl = document.getElementById("viewer");
+if (viewerEl) {
+  const msg = document.getElementById("viewer-msg");
+  const cache = {};
+  const plddt = a => a.b > 90 ? "#0053D6" : a.b > 70 ? "#65CBF3" : a.b > 50 ? "#FFDB13" : "#FF7D45";
+  let viewer = null;
+  if (window.$3Dmol) {
+    viewer = $3Dmol.createViewer(viewerEl, { backgroundColor: cssVar("--viewer") });
+    const rebg = () => { viewer.setBackgroundColor(cssVar("--viewer")); viewer.render(); };
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", rebg);
+    new MutationObserver(rebg).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  } else { msg.textContent = "O visualizador 3D não carregou."; msg.hidden = false; }
+  async function show(key) {
+    select(document.querySelectorAll("[data-view]"), document.querySelector(`[data-view="${key}"]`));
+    document.querySelectorAll("[data-cap]").forEach(c => (c.hidden = c.dataset.cap !== key));
+    const view = D.views[key];
+    document.getElementById("plddt-legend").hidden = view.kind !== "model";
+    if (!viewer) return;
+    try {
+      cache[key] ??= await fetch(view.file).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+    } catch (err) { msg.textContent = "Não foi possível carregar a estrutura."; msg.hidden = false; return; }
+    msg.hidden = true;
+    viewer.clear(); viewer.removeAllLabels();
+    viewer.addModel(cache[key], "pdb");
+    if (view.kind === "ligand") {
+      viewer.setStyle({}, { cartoon: { color: "#9fb3bb", opacity: 0.9 } });
+      viewer.setStyle({ resi: D.binding, hetflag: false }, { cartoon: { color: "#9fb3bb" }, stick: { colorscheme: "whiteCarbon", radius: 0.18 } });
+      viewer.setStyle({ resn: D.ligand }, { stick: { colorscheme: "orangeCarbon", radius: 0.3 }, sphere: { colorscheme: "orangeCarbon", scale: 0.25 } });
+      viewer.zoomTo({ within: { distance: 11, sel: { resn: D.ligand } } });
+    } else {
+      viewer.setStyle({}, { cartoon: { colorfunc: plddt } });
+      viewer.zoomTo();
+    }
+    viewer.render();
+  }
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+  show(Object.keys(D.views)[0]);
+}
+</script>
+</body>
+</html>

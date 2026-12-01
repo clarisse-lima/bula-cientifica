@@ -30,6 +30,10 @@ class FakeFetcher:
         self.calls.append(("POST", url, body))
         return self.routes.get(url)
 
+    def get_text(self, url: str) -> str | None:
+        self.calls.append(("GET", url, None))
+        return self.routes.get(url)
+
 
 CHEMBL = "https://www.ebi.ac.uk/chembl/api/data"
 

@@ -23,6 +23,8 @@ class Fetcher(Protocol):
 
     def post_json(self, url: str, body: dict[str, Any]) -> Any: ...
 
+    def get_text(self, url: str) -> str | None: ...
+
 
 class HttpFetcher:
     """Real fetcher: httpx + disk cache + retries with exponential backoff.
@@ -58,12 +60,16 @@ class HttpFetcher:
     def post_json(self, url: str, body: dict[str, Any]) -> Any:
         return self._request("POST", url, body=body)
 
-    def _cache_path(self, method: str, url: str, params: Any, body: Any) -> Path:
-        key = json.dumps([method, url, params, body], sort_keys=True, default=str)
+    def get_text(self, url: str) -> str | None:
+        """Plain-text files (e.g. 3D structure files), with the same cache and retries."""
+        return self._request("GET", url, as_text=True)
+
+    def _cache_path(self, method: str, url: str, params: Any, body: Any, as_text: bool = False) -> Path:
+        key = json.dumps([method, url, params, body] + (["text"] if as_text else []), sort_keys=True, default=str)
         return self.cache_dir / (hashlib.sha256(key.encode()).hexdigest() + ".json")
 
-    def _request(self, method: str, url: str, params: Any = None, body: Any = None) -> Any:
-        path = self._cache_path(method, url, params, body)
+    def _request(self, method: str, url: str, params: Any = None, body: Any = None, as_text: bool = False) -> Any:
+        path = self._cache_path(method, url, params, body, as_text)
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
 
@@ -77,7 +83,7 @@ class HttpFetcher:
                     raise FetchError(f"{response.status_code} from {url}")
                 else:
                     response.raise_for_status()
-                    data = response.json()
+                    data = response.text if as_text else response.json()
                 path.write_text(json.dumps(data), encoding="utf-8")
                 return data
             except self._httpx.HTTPStatusError as error:

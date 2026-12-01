@@ -16,6 +16,10 @@ class FakeResponse:
     def json(self):
         return self._payload
 
+    @property
+    def text(self):
+        return self._payload
+
     def raise_for_status(self):
         if self.status_code >= 400:
             raise FakeHttpx.HTTPStatusError(f"HTTP {self.status_code}")
@@ -85,3 +89,12 @@ def test_client_errors_are_not_retried(fake_httpx, tmp_path):
     with pytest.raises(FetchError):
         HttpFetcher(cache_dir=tmp_path).get_json("https://x/api?bad")
     assert httpx.requests == 1
+
+
+def test_get_text_returns_text_and_caches_it_apart_from_json(fake_httpx, tmp_path):
+    httpx = fake_httpx(FakeResponse(200, "ATOM      1  N   MET A   1"), FakeResponse(200, {"json": True}))
+    fetcher = HttpFetcher(cache_dir=tmp_path)
+    assert fetcher.get_text("https://x/model.pdb") == "ATOM      1  N   MET A   1"
+    assert fetcher.get_text("https://x/model.pdb") == "ATOM      1  N   MET A   1"  # from cache
+    assert fetcher.get_json("https://x/model.pdb") == {"json": True}  # a different cache entry
+    assert httpx.requests == 2
