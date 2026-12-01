@@ -38,7 +38,9 @@ SECTIONS: dict[str, tuple[str, ...]] = {
     "lactation": ("lactation", "nursing_mothers", "use_in_specific_populations#8.2"),
     "pediatric_use": ("pediatric_use",),
     "geriatric_use": ("geriatric_use",),
-    "pharmacokinetics": ("pharmacokinetics",),
+    # Older labels keep pharmacokinetics inside "clinical pharmacology" (oral ibuprofen); the writer
+    # takes only the absorption/elimination part from it.
+    "pharmacokinetics": ("pharmacokinetics", "clinical_pharmacology"),
     # May quote amounts taken in overdose: the writing step must not turn them into doses.
     "overdosage": ("overdosage",),
     # Over-the-counter "Drug Facts" labels (paracetamol, decision 01/12/2026) have their own sections.

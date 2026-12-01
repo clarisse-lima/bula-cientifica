@@ -39,7 +39,9 @@ SECTIONS: tuple[SectionSpec, ...] = (
         ("mechanism", "target", "label_mechanism_of_action"),
         ("The mechanism comes from ChEMBL: say so (\"segundo o ChEMBL\").",
          "Mention every distinct mechanism in the facts and add none.",
-         "The label's mechanism text may explain the consequences of the mechanism."),
+         "The label's mechanism text may explain the consequences of the mechanism.",
+         "From the label text use only what explains how the drug works: absorption, half-life, elimination "
+         "and interactions belong to other sections."),
     ),
     SectionSpec(
         "para_que_serve", "Para que serve e por que funciona",
@@ -79,6 +81,8 @@ SECTIONS: tuple[SectionSpec, ...] = (
         "farmacocinetica", "Como o corpo absorve e elimina",
         ("label_pharmacokinetics",),
         ("Describe absorption, metabolism and elimination without any dose or concentration.",
+         "The label text may cover more than pharmacokinetics: use only the absorption, distribution, "
+         "metabolism and elimination parts.",
          "Half-life and time to peak may be stated (decision 01/12/2026): they are not doses."),
     ),
 )
