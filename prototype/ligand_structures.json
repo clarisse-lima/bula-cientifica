@@ -1,0 +1,13 @@
+{
+ "_about": "Experimental structures with the drug bound to its target, chosen by hand. The prototype downloads them from PDBe and highlights the residues near the ligand.",
+ "ibuprofeno": {
+  "pdb": "4ph9",
+  "chain": "A",
+  "ligand": "IBP",
+  "protein_pt": "COX-2",
+  "organism": "Mus musculus",
+  "method_pt": "cristalografia de raios X",
+  "resolution": "1,81 Å",
+  "note_pt": "A enzima desta estrutura é de camundongo, não humana. Ainda não temos estrutura humana com o ibuprofeno."
+ }
+}
