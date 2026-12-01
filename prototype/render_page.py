@@ -101,10 +101,11 @@ def render(pt_name: str) -> Path:
         removed = len(written[key]["rejected"])
         note = (f'<p class="small">{removed} frase{"s" if removed > 1 else ""} removida{"s" if removed > 1 else ""} '
                 f'pela validação.</p>' if removed else "")
-        if written[key]["model"].startswith("code"):  # tissue text: one paragraph per gene, the warning alone
+        if written[key]["model"].startswith("code"):  # tissue text: the warning alone first, then one paragraph per gene
+            out[0] = out[0].replace("“Como funciona”", '<a href="#como-funciona">“Como funciona”</a>', 1)
             groups: list[list[str]] = []
             for n, text in enumerate(out):
-                if n == 0 or genes[n] != genes[n - 1]:
+                if n <= 1 or genes[n] != genes[n - 1]:
                     groups.append([])
                 groups[-1].append(text)
             paragraphs = "".join(f"<p>{' '.join(g)}</p>" for g in groups)

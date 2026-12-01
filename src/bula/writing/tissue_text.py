@@ -6,8 +6,11 @@ writes it and every value is exactly HPA's. Per target gene:
 - how it compares with the second highest;
 - HPA's own tissue specificity classification, quoted in HPA's words;
 - the other tissues where the gene is detected (nTPM >= 1, HPA's cutoff), from highest to lowest.
-Then, once, the warning that expression shows where the drug may act, not where it acts.
-Each sentence cites the HPA fact it comes from, like the model-written sections.
+The warning comes first, before any number (author's review, 01/12/2026: at the end it did not stop a lay
+reader from concluding that losartan acts in the placenta): expression shows where the drug may act, not where
+it acts, and where it acts is in "Como funciona", according to the label (or to ChEMBL when the label has no
+mechanism section, as paracetamol's over-the-counter label). The page turns "Como funciona" into a link.
+Each sentence cites the facts it comes from, like the model-written sections.
 
     python -m bula.writing.tissue_text ibuprofeno   # replaces the section in out/ibuprofeno.sections.json
 """
@@ -27,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[3]
 _TERMS = json.loads((ROOT / "prototype" / "terms_pt.json").read_text(encoding="utf-8"))
 TISSUE_PT, TISSUE_IN = _TERMS["tissues"], _TERMS["tissues_in"]  # "rim" / "no rim" (hand-written, reviewed)
 KEY, TITLE = "onde_age", "Onde o alvo está no corpo"
+HOW_IT_WORKS = "“Como funciona”"  # the page links this text to the "Como funciona" section
 
 
 def _num(value: float) -> str:
@@ -67,10 +71,10 @@ def gene_sentences(consensus: dict[str, Any], classification: dict[str, Any] | N
     cite = [consensus["id"]]
     detected = sorted(data["detected_tissues"], key=lambda t: (-profile[t], _pt(t)))
     if not detected:
-        return [Sentence(f"Segundo o Human Protein Atlas, o RNA do gene {gene} não foi detectado (pelo menos "
-                         f"1 nTPM) em nenhum dos {len(profile)} tecidos medidos.", cite)]
+        return [Sentence(f"O RNA do gene {gene} não foi detectado pelo HPA (Human Protein Atlas), com o corte "
+                         f"de pelo menos 1 nTPM, em nenhum dos {len(profile)} tecidos medidos.", cite)]
     top = detected[0]
-    out = [Sentence(f"Segundo o Human Protein Atlas, o maior nível de RNA do gene {gene} está "
+    out = [Sentence(f"O maior nível de RNA do gene {gene} medido pelo HPA (Human Protein Atlas) está "
                     f"{_in(top)}: {_num(profile[top])} nTPM.", cite)]
     if len(detected) > 1:
         second = detected[1]
@@ -93,6 +97,18 @@ def gene_sentences(consensus: dict[str, Any], classification: dict[str, Any] | N
     return out
 
 
+def warning(drug_name: str, facts: list[dict[str, Any]], consensus: list[dict[str, Any]]) -> Sentence:
+    """The first sentence: may act, not acts; where it acts is in "Como funciona" (label, else ChEMBL)."""
+    article = _article(drug_name)
+    pronoun = "ela" if article == "a" else "ele"
+    label = [f["id"] for f in facts if f["kind"] == "label_mechanism_of_action"]
+    source, source_ids = (("a bula", label) if label else
+                          ("o ChEMBL", [f["id"] for f in facts if f["kind"] == "mechanism"]))
+    return Sentence(f"Ter o RNA de um gene-alvo em um tecido mostra onde {article} {drug_name} pode agir, e não onde "
+                    f"{pronoun} age: onde {pronoun} age, segundo {source}, está em {HOW_IT_WORKS}.",
+                    [c["id"] for c in consensus] + source_ids)
+
+
 def tissue_section(drug: DrugFacts) -> dict[str, Any] | None:
     """The section in the same shape as a written one (pipeline output), or None without HPA facts."""
     facts = [f.model_dump() for f in drug.facts]
@@ -100,10 +116,8 @@ def tissue_section(drug: DrugFacts) -> dict[str, Any] | None:
     if not consensus:
         return None
     classification = {f["data"]["gene"]: f for f in facts if f["kind"] == "tissue_expression"}
-    sentences = [s for c in consensus for s in gene_sentences(c, classification.get(c["data"]["gene"]))]
-    article = _article(drug.query)
-    sentences.append(Sentence(f"Ter o RNA de um gene-alvo em um tecido mostra onde {article} {drug.query} pode agir, "
-                              f"e não onde {'ela' if article == 'a' else 'ele'} age.", [c["id"] for c in consensus]))
+    sentences = [warning(drug.query, facts, consensus)]
+    sentences += [s for c in consensus for s in gene_sentences(c, classification.get(c["data"]["gene"]))]
     return {"key": KEY, "title": TITLE, "model": "code (bula.writing.tissue_text)", "stop_reason": None,
             "accepted": [asdict(s) for s in sentences], "rejected": [], "usage": {}, "judge_usage": {}}
 

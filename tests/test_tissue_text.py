@@ -17,7 +17,7 @@ CLASSIFICATION = {"id": "hpa:G:tissue", "kind": "tissue_expression",
 def test_top_tissue_comparison_classification_and_the_rest():
     profile = {"placenta": 133.2, "liver": 90.3, "kidney": 17.2, "skin": 2.0, "retina": 0.4}
     texts = [s.text for s in gene_sentences(_consensus("G", profile), CLASSIFICATION)]
-    assert texts[0] == "Segundo o Human Protein Atlas, o maior nível de RNA do gene G está na placenta: 133,2 nTPM."
+    assert texts[0] == "O maior nível de RNA do gene G medido pelo HPA (Human Protein Atlas) está na placenta: 133,2 nTPM."
     assert texts[1] == ("O segundo maior nível está no fígado, com 90,3 nTPM; "
                         "o nível na placenta é 1,5 vez o do fígado.")
     # HPA's own words, quoted, citing the classification fact.
@@ -42,7 +42,7 @@ def test_plural_vezes_and_near_equal_levels():
 
 def test_gene_detected_nowhere():
     [sentence] = gene_sentences(_consensus("G", {"liver": 0.5, "kidney": 0.1}), None)
-    assert "não foi detectado (pelo menos 1 nTPM) em nenhum dos 2 tecidos medidos" in sentence.text
+    assert "não foi detectado pelo HPA" in sentence.text and "em nenhum dos 2 tecidos medidos" in sentence.text
 
 
 def _drug(query, facts):
@@ -50,13 +50,27 @@ def _drug(query, facts):
                      facts=[Fact(source="hpa", url="https://www.proteinatlas.org", **f) for f in facts])
 
 
-def test_section_ends_with_the_may_act_warning_in_the_drug_gender():
-    facts = [_consensus("G", {"liver": 3.0}), CLASSIFICATION]
-    for query, phrase in (("losartana", "onde a losartana pode agir, e não onde ela age."),
-                          ("ibuprofeno", "onde o ibuprofeno pode agir, e não onde ele age.")):
+LABEL = {"id": "openfda:label:L:mechanism_of_action", "kind": "label_mechanism_of_action", "data": {}}
+MECHANISM = {"id": "chembl:mechanism:P:T:INHIBITOR", "kind": "mechanism", "data": {}}
+
+
+def test_section_opens_with_the_may_act_warning_before_any_number():
+    facts = [_consensus("G", {"liver": 3.0}), CLASSIFICATION, LABEL]
+    for query, phrase in (("losartana", "onde a losartana pode agir, e não onde ela age: onde ela age, segundo a bula"),
+                          ("ibuprofeno", "onde o ibuprofeno pode agir, e não onde ele age: onde ele age, segundo a bula")):
         section = tissue_section(_drug(query, facts))
-        assert section["accepted"][-1]["text"].endswith(phrase)
+        first = section["accepted"][0]
+        assert phrase in first["text"] and first["text"].endswith("está em “Como funciona”.")
+        assert "nTPM" not in first["text"] and "nTPM" in section["accepted"][1]["text"]
+        assert first["fact_ids"] == ["hpa:G:tissue_consensus", LABEL["id"]]
         assert section["model"].startswith("code") and section["usage"] == {} and section["rejected"] == []
+
+
+def test_without_a_label_mechanism_the_warning_points_to_chembl():
+    section = tissue_section(_drug("paracetamol", [_consensus("G", {"liver": 3.0}), MECHANISM]))
+    first = section["accepted"][0]
+    assert "segundo o ChEMBL, está em “Como funciona”" in first["text"]
+    assert first["fact_ids"] == ["hpa:G:tissue_consensus", MECHANISM["id"]]
 
 
 def test_no_hpa_facts_no_section():
