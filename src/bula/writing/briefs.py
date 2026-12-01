@@ -56,7 +56,10 @@ def _usable(fact: Fact) -> bool:
 
 def build_brief(drug: DrugFacts, section: SectionSpec) -> Brief | None:
     """The facts one section may use, in collection order. None when the section has nothing to say."""
-    facts = [fact for fact in drug.facts if fact.kind in section.kinds and _usable(fact)]
+    present = {fact.kind for fact in drug.facts}
+    replaced = {kind for kind, replacements in section.fallbacks if present & set(replacements)}
+    facts = [fact for fact in drug.facts
+             if fact.kind in section.kinds and fact.kind not in replaced and _usable(fact)]
     if not facts:
         return None
     return Brief(section, facts, {f"F{n}": fact.id for n, fact in enumerate(facts, start=1)})

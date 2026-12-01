@@ -29,6 +29,8 @@ class SectionSpec:
     title_pt: str
     kinds: tuple[str, ...]  # fact kinds this section may use
     rules: tuple[str, ...] = ()
+    # kind -> kinds that replace it: the kind is sent only when the drug has none of its replacements
+    fallbacks: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 SECTIONS: tuple[SectionSpec, ...] = (
@@ -42,9 +44,12 @@ SECTIONS: tuple[SectionSpec, ...] = (
     SectionSpec(
         "para_que_serve", "Para que serve e por que funciona",
         ("indication", "target_disease_evidence", "label_indications_and_usage", "label_purpose"),
-        ("Approved uses come from ChEMBL indications and the label.",
+        ("Approved uses come from the label: list only the uses it states (decision 01/12/2026).",
+         "Without label facts, the uses come from ChEMBL indications: say they are listed by ChEMBL.",
+         "Mention a gene-disease link only when its disease matches one of the approved uses you listed.",
          "To explain why the drug works for a disease, only genetic_experimental links may be presented as support.",
          "A literature_only link must carry the note that it rests only on automated text mining."),
+        fallbacks=(("indication", ("label_indications_and_usage", "label_purpose")),),
     ),
     SectionSpec(
         "onde_age", "Onde o alvo está no corpo",
