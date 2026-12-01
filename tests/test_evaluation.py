@@ -1,0 +1,55 @@
+"""Automatic evaluation over saved outputs (no model call)."""
+
+from bula.evaluation import evaluate_drug, markdown, tissues_mentioned
+
+FACTS = {"facts": [
+    {"id": "chembl:mechanism:P:T1:INHIBITOR", "kind": "mechanism", "data": {}},
+    {"id": "chembl:mechanism:P:T2:OPENER", "kind": "mechanism", "data": {}},
+    {"id": "hpa:G:tissue_consensus", "kind": "tissue_consensus",
+     "data": {"detected_tissues": ["kidney", "liver", "salivary gland"]}},
+]}
+
+
+def _sentence(text, *ids):
+    return {"text": text, "fact_ids": list(ids), "unknown_citations": []}
+
+
+def _sections(**by_key):
+    return {"drug": "x", "usage": {"input_tokens": 1_000_000, "output_tokens": 100_000}, "sections": [
+        {"key": key, "model": "claude-opus-5-5", "accepted": accepted, "rejected": rejected}
+        for key, (accepted, rejected) in by_key.items()]}
+
+
+def test_clean_page_has_no_problems():
+    result = evaluate_drug(FACTS, _sections(
+        como_funciona=([_sentence("Inibe a COX.", "chembl:mechanism:P:T1:INHIBITOR"),
+                        _sentence("Ativa o TRPV1.", "chembl:mechanism:P:T2:OPENER")], []),
+        onde_age=([_sentence("O alvo é detectado nos rins e nas glândulas salivares.", "hpa:G:tissue_consensus")], []),
+    ))
+    assert result["mechanism_coverage"] == {"mechanisms": 2, "missing": []}
+    assert result["tissue_claims"] == {"action_claims": [], "tissues_not_detected": []}
+    assert result["doses_in_accepted"] == []
+    assert result["cost"]["usd"] == 6.0  # 1M in x $4 + 0.1M out x $20
+
+
+def test_each_problem_is_found():
+    rejected = [{"sentence": _sentence("Sem fonte."), "reasons": ["no_citation"]},
+                {"sentence": _sentence("Inventada.", "f"), "reasons": ["unsupported"]}]
+    result = evaluate_drug(FACTS, _sections(
+        como_funciona=([_sentence("Inibe a COX.", "chembl:mechanism:P:T1:INHIBITOR")], rejected),
+        onde_age=([_sentence("O ibuprofeno age no fígado.", "hpa:G:tissue_consensus"),
+                   _sentence("Também aparece nos pulmões.", "hpa:G:tissue_consensus")], []),
+        cuidados=([_sentence("Tome 2 comprimidos.", "f")], []),
+    ))
+    assert result["mechanism_coverage"]["missing"] == ["chembl:mechanism:P:T2:OPENER"]  # a mechanism dropped
+    assert result["tissue_claims"]["action_claims"] == ["O ibuprofeno age no fígado."]
+    assert result["tissue_claims"]["tissues_not_detected"] == ["lung"]
+    assert result["doses_in_accepted"] == ["Tome 2 comprimidos."]
+    assert result["sentences"]["rejected_by_reason"] == {"no_citation": 1, "unsupported": 1}
+    assert "| x | 6 | 2 (33%) |" in markdown([result])
+
+
+def test_tissue_names_match_portuguese_plurals():
+    assert tissues_mentioned("nos rins, nos pulmões e nas glândulas salivares") == {"kidney", "lung", "salivary gland"}
+    assert tissues_mentioned("na medula óssea e na medula espinhal") == {"bone marrow", "spinal cord"}
+    assert tissues_mentioned("nas amígdalas palatinas e no colo do útero") == {"tonsil", "cervix"}
