@@ -51,14 +51,16 @@ def test_evidence_links_reach_the_writer_without_scores(losartan_fetcher):
     assert not any("overall_score" in link or "independent_evidence" in link for link in links)
 
 
-def test_links_without_an_evidence_level_are_left_out():
+def test_links_without_level_or_clinical_only_are_left_out():
     def link(n, level):
         return Fact(id=f"opentargets:G:D{n}:E{n}", source="opentargets", kind="target_disease_evidence", url="u",
                     data={"gene": "G", "disease": f"d{n}", "evidence_level": level})
 
-    drug = DrugFacts(query="x", inn="x", facts=[link(1, "literature_only"), link(2, None)])
+    drug = DrugFacts(query="x", inn="x", facts=[link(1, "literature_only"), link(2, None),
+                                                link(3, "clinical_only"), link(4, "genetic_experimental")])
     brief = build_brief(drug, SECTION["para_que_serve"])
-    assert [f.id for f in brief.facts] == ["opentargets:G:D1:E1"]
+    # No level and clinical only (circular evidence) never reach the writer.
+    assert [f.id for f in brief.facts] == ["opentargets:G:D1:E1", "opentargets:G:D4:E4"]
 
 
 def test_section_without_facts_has_no_brief():

@@ -44,9 +44,14 @@ class Brief:
         return "\n".join(lines)
 
 
+# Evidence levels the writer may see. Links without a level never appear in "why it works"
+# (decision 30/11/2026); clinical_only links are not sent either, so the writer cannot present
+# circular evidence as an explanation (decision 01/12/2026).
+WRITABLE_EVIDENCE_LEVELS = ("genetic_experimental", "literature_only")
+
+
 def _usable(fact: Fact) -> bool:
-    # Links without an evidence level never appear in "why it works" (decision 30/11/2026).
-    return not (fact.kind == "target_disease_evidence" and fact.data.get("evidence_level") is None)
+    return fact.kind != "target_disease_evidence" or fact.data.get("evidence_level") in WRITABLE_EVIDENCE_LEVELS
 
 
 def build_brief(drug: DrugFacts, section: SectionSpec) -> Brief | None:

@@ -40,8 +40,7 @@ SECTIONS: tuple[SectionSpec, ...] = (
         ("indication", "target_disease_evidence", "label_indications_and_usage", "label_purpose"),
         ("Approved uses come from ChEMBL indications and the label.",
          "To explain why the drug works for a disease, only genetic_experimental links may be presented as support.",
-         "A literature_only link must carry the note that it rests only on automated text mining.",
-         "A clinical_only link is never an explanation: it comes from the drug's own use."),
+         "A literature_only link must carry the note that it rests only on automated text mining."),
     ),
     SectionSpec(
         "onde_age", "Onde o alvo está no corpo",
