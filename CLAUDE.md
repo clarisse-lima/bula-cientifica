@@ -125,5 +125,5 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [ ] Sourced lay definitions of technical terms (author-reviewed glossary or DeCS scope notes)
 - [x] Tissue section written by code from HPA facts (01/12/2026): no unsourced opening sentence, covers every
       tissue in the profile (endometrium included), map intensity proportional to nTPM
-- [ ] Deploy with a live link
+- [x] Deploy with a live link (GitHub Pages, 01/12/2026)
 - [ ] README complete: demo GIF, architecture diagram, technical decisions, eval results, limitations
