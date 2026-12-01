@@ -88,6 +88,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - Never commit `.venv/`, `.vscode/`, `.cache/`, `out/` or anything with credentials.
 - **Ask before pushing to `main`**, before deleting files, and before adding a new dependency.
 - API keys go in the cloud environment's **network secrets**, never in plain environment variables or files.
+  Exception (01/12/2026): the Claude API key cannot be a network secret, so it is the `ANTHROPIC_API_KEY`
+  variable of the personal cloud environment `bula-cientifica` (used only by this project). Never print it.
 - Be polite with public APIs: keep the cache on, no parallel hammering.
 
 ## Git
@@ -105,8 +107,8 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [x] Validate Open Targets live and turn it on
 - [x] HPA full tissue profile (consensus table) for the body map
 - [ ] Collect all 20 drugs; review warnings with Clarisse
-- [ ] Writing step: prompt + structured output with fact citations (core)
-- [ ] Validation step: reject uncited / unsupported sentences (core)
+- [x] Writing step: prompt + structured output with fact citations (core) — code and offline tests; first live run needs `ANTHROPIC_API_KEY`
+- [ ] Validation step: reject uncited / unsupported sentences (core) — deterministic rules done; judge model for "unsupported" next
 - [ ] Eval: gold set for 20 drugs + metrics in the README (core)
 - [ ] Interactions: FDA CYP substrates/inhibitors table
 - [x] Page prototype (`prototype/`): 3Dmol.js viewer, EBI anatomogram body map, all sections in one page

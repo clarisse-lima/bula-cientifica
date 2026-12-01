@@ -53,6 +53,20 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
 - **Always query ChEMBL by parent molecule.** Mechanisms can be recorded under a salt or another form
   (losartan → losartan potassium; dipirona → dipyrone, parent metamizole).
 - **A failing source becomes a warning, not a crash.** A page with a known gap is still useful.
+- **Writing: one call per section, sentences that cite facts, no free text to parse.** Each section of the
+  page (how it works, why it works, where the target is, adverse effects, interactions, precautions,
+  pharmacokinetics) is written in its own call and receives only the facts it may use, so it cannot lean
+  on anything else. The answer is structured: a list of sentences, each with the facts it rests on. The
+  model sees short aliases (F1, F2...) instead of long fact IDs, which the code maps back; an alias that
+  does not exist is caught as an invalid citation. Clinical-only evidence links are not even sent to the
+  writer: they can never explain why a drug works, so the safest rule is not to offer them.
+- **Validation rejects sentences, not sections.** Before a sentence reaches the page, code checks it: it
+  must cite at least one fact, every citation must exist and belong to that section, and it must not
+  state a dose or a dosing schedule ("400 mg", "a cada 8 horas"). A failing sentence is dropped and
+  reported with its reason; the good sentences around it stay. Throwing away a whole section for one bad
+  sentence would waste good text. The risk is a gap in the reasoning, which a rewrite of only the
+  rejected sentences can fix later. Whether a cited fact really supports its sentence is a judgement
+  code cannot make: that is the next check, with a judge model.
 - **The leaflet comes from the label of the form people actually use.** Taking the most recent FDA label
   gave ibuprofen the intravenous product, whose adverse effects and interactions are not those of a tablet.
   Each drug now has a main route (oral, inhalation for salbutamol) and the label must match it. Many
