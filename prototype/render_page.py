@@ -81,6 +81,27 @@ def render(pt_name: str) -> Path:
         shutil.copy(HERE / "assets" / "anatomogram" / svg, out_dir / svg)
     fetcher = HttpFetcher()
     sections = []
+    facts_by_id = {fact["id"]: fact for fact in result["facts"]}
+    written_file = ROOT / "out" / f"{pt_name}.sections.json"
+    written = ({s["key"]: s for s in json.loads(written_file.read_text(encoding="utf-8"))["sections"]}
+               if written_file.exists() else {})
+    sources: dict[str, int] = {}  # fact id -> number shown next to the sentences that cite it
+
+    def prose(key: str) -> str:
+        """The validated Portuguese sentences of one section, each with numbered links to its facts."""
+        if key not in written:
+            return ""
+        out = []
+        for sentence in written[key]["accepted"]:
+            marks = "".join(
+                f'<sup><a class="ref" href="#fonte-{sources.setdefault(fid, len(sources) + 1)}">'
+                f'{sources[fid]}</a></sup>' for fid in sentence["fact_ids"])
+            out.append(f"{e(sentence['text'])}{marks}")
+        removed = len(written[key]["rejected"])
+        note = (f'<p class="small">{removed} frase{"s" if removed > 1 else ""} removida{"s" if removed > 1 else ""} '
+                f'pela validação.</p>' if removed else "")
+        paragraphs = "".join(f"<p>{' '.join(out[i:i + 3])}</p>" for i in range(0, len(out), 3))  # 3 sentences each
+        return f'<div class="prose">{paragraphs}</div>{note}'
 
     # --- Como funciona -----------------------------------------------------------------------
     targets = {t["data"]["chembl_id"]: t for t in F["target"]}
@@ -97,7 +118,8 @@ def render(pt_name: str) -> Path:
                      f'<span class="small">Alvo: {e(tname)}{f" · genes {e(genes)}{more}" if genes else ""}</span>'
                      f'<span class="small">{cite(m)}{" " + cite(target) if target else ""}</span></li>')
     sections.append(section("como-funciona", "Como funciona", "Ciência", f'''
-      <p>Segundo o ChEMBL, {"o mecanismo é" if len(items) == 1 else f"são {len(items)} mecanismos"}:</p>
+      {prose("como_funciona")}
+      <h4>Mecanismo segundo o ChEMBL</h4>
       <ul class="mechs">{"".join(items) or "<li>Nenhum mecanismo registrado no ChEMBL.</li>"}</ul>'''))
 
     # --- Proteína 3D ---------------------------------------------------------------------------
@@ -154,6 +176,7 @@ def render(pt_name: str) -> Path:
                   '<label class="small" for="gene-select">Gene</label> <select id="gene-select">' +
                   "".join(f'<option value="{e(g)}">{e(g)}</option>' for g in genes) + "</select>")
         sections.append(section("corpo", "Onde o alvo está no corpo", "Ciência", f'''
+          {prose("onde_age")}
           <p>Tecidos onde o gene do alvo é <strong>detectado</strong> (RNA de pelo menos 1 nTPM, o corte do próprio Human
           Protein Atlas). Isso mostra onde o remédio <em>pode</em> agir, não onde ele age.</p>
           <div class="controls"><div class="tabs" role="tablist" aria-label="Gene">{picker if len(genes) <= 4 else ""}</div>
@@ -187,13 +210,17 @@ def render(pt_name: str) -> Path:
             cell = '<span class="small">sem ligação no Open Targets</span>'
         rows.append(f"<tr><td>{e(term)}</td><td>{cell}</td></tr>")
     summary = " ".join(f'<span class="lv {LEVELS[k][1]}">{LEVELS[k][0]}</span> {counts.get(k, 0)}' for k in LEVELS)
-    sections.append(section("para-que-serve", "Para que serve e por que funciona", "Ciência", f'''
-      <p>{len(F["indication"])} usos aprovados segundo o ChEMBL e o tipo de evidência mais forte que liga o alvo à doença
+    evidence_table = f'''
+      <p>{len(F["indication"])} indicações registradas no ChEMBL e o tipo de evidência mais forte que liga o alvo à doença
       no Open Targets.</p><p class="levels">{summary}</p>
-      <div class="scroll"><table><thead><tr><th>Uso aprovado (termo original)</th><th>Evidência mais forte</th></tr></thead>
+      <div class="scroll"><table><thead><tr><th>Indicação no ChEMBL (termo original)</th><th>Evidência mais forte</th></tr></thead>
       <tbody>{"".join(rows)}</tbody></table></div>
       <p class="small">“Só literatura”: apoiado apenas por mineração automática de textos científicos (Europe PMC).
-      “Só clínica”: a evidência vem do próprio uso do remédio, por isso não explica por que ele funciona.</p>'''))
+      “Só clínica”: a evidência vem do próprio uso do remédio, por isso não explica por que ele funciona.</p>'''
+    if "para_que_serve" in written:
+        evidence_table = f"<details><summary>Ver as evidências do Open Targets por indicação</summary>{evidence_table}</details>"
+    sections.append(section("para-que-serve", "Para que serve e por que funciona", "Ciência",
+                            prose("para_que_serve") + evidence_table))
 
     # --- Bula ----------------------------------------------------------------------------------
     labels = {f["data"]["section"]: f for kind, fs in F.items() if kind.startswith("label_") for f in fs}
@@ -212,11 +239,20 @@ def render(pt_name: str) -> Path:
               <p class="raw" lang="en">{e(head)}{"…" if rest else ""}</p>
               {f'<details><summary>Ver texto completo</summary><p class="raw" lang="en">{e(text)}</p></details>' if rest else ""}
               <div class="src">Fonte: {cite(f)}</div></div>''')
-        sections.append(section("bula", "Bula", "Bula", f'''
-          <p class="small">Bula americana (FDA) de {e(kind)}, via {e(route)}, de {e(first["effective_time"][:4])}.</p>
-          <div class="note"><span class="note-k">Protótipo</span>Os textos abaixo estão como a FDA escreveu, em inglês.
-          A versão em português sairá do passo de escrita, com cada frase citando o fato de origem.</div>
-          {"".join(blocks)}'''))
+        origin = f'<p class="small">Bula americana (FDA) de {e(kind)}, via {e(route)}, de {e(first["effective_time"][:4])}.</p>'
+        written_label = [(k, t) for k, t in (("efeitos_adversos", "Efeitos adversos"), ("interacoes", "Interações"),
+                                             ("cuidados", "Cuidados e quem deve evitar"),
+                                             ("farmacocinetica", "Como o corpo absorve e elimina")) if k in written]
+        if written_label:
+            for key, title in written_label:
+                sections.append(section(key.replace("_", "-"), title, "Bula", prose(key)))
+            sections.append(section("bula", "Bula original", "Bula", f'''{origin}
+              <details><summary>Ver o texto original da FDA, em inglês</summary>{"".join(blocks)}</details>'''))
+        else:
+            sections.append(section("bula", "Bula", "Bula", f'''{origin}
+              <div class="note"><span class="note-k">Protótipo</span>Os textos abaixo estão como a FDA escreveu, em inglês.
+              A versão em português sai do passo de escrita: <code>python -m bula.writing.pipeline {e(pt_name)}</code>.</div>
+              {"".join(blocks)}'''))
     else:
         sections.append(section("bula", "Bula", "Bula", "<p>Sem bula americana para este remédio.</p>"))
 
@@ -234,9 +270,18 @@ def render(pt_name: str) -> Path:
         sections.append(section("lacunas", "Lacunas nos dados", "Bula",
                                 '<ul class="paths">' + "".join(f"<li>{e(w)}</li>" for w in result["warnings"]) + "</ul>"))
 
+    # --- Fontes ------------------------------------------------------------------------------
+    if sources:
+        items = "".join(f'<li id="fonte-{n}">{cite(facts_by_id[fid])}</li>' for fid, n in sources.items())
+        sections.append(section("fontes", "Fontes do texto", "Ciência",
+                                f'<p class="small">Cada número no texto leva ao fato que sustenta a frase.</p>'
+                                f'<ol class="sources">{items}</ol>'))
+
     nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in [
         ("como-funciona", "Como funciona"), ("proteina-3d", "Proteína 3D"), ("corpo", "No corpo"),
-        ("para-que-serve", "Para que serve"), ("bula", "Bula"), ("vias", "Vias")] if f'id="{a}"' in "".join(sections))
+        ("para-que-serve", "Para que serve"), ("efeitos-adversos", "Efeitos adversos"), ("interacoes", "Interações"),
+        ("cuidados", "Cuidados"), ("farmacocinetica", "No organismo"), ("bula", "Bula"), ("vias", "Vias"),
+        ("fontes", "Fontes")] if f'id="{a}"' in "".join(sections))
 
     data = {"body": body, "pt": TERMS["tissues"], "uberon": UBERON, "binding": binding,
             "views": {k: {"file": f, "kind": kind} for k, _l, f, _c, kind in views},
@@ -244,7 +289,9 @@ def render(pt_name: str) -> Path:
     page = TEMPLATE
     for marker, value in {"TITLE": e(pt_name.capitalize()), "NAME": e(pt_name.capitalize()),
                           "INN": e(result["inn"].capitalize()), "PARENT": e(result["parent_chembl_id"] or ""),
-                          "N": str(len(result["facts"])), "NAV": nav, "SECTIONS": "".join(sections), "MOL_JS": MOL_JS,
+                          "N": str(len(result["facts"])), "NAV": nav,
+                          "STATUS": ("texto escrito a partir dos fatos e validado" if written
+                                     else "texto ainda sem o passo de escrita"), "SECTIONS": "".join(sections), "MOL_JS": MOL_JS,
                           "DATA": json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}.items():
         page = page.replace(f"%%{marker}%%", value)
     out = out_dir / "index.html"
