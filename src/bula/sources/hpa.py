@@ -8,7 +8,7 @@ not "where the drug acts". The page must not turn this field into "the drug acts
 So one request returns two separate facts, which the text cites separately:
 - `hpa:<ensembl>:tissue`: HPA's classification (specificity, distribution, enhanced tissues);
 - `hpa:<ensembl>:tissue_consensus`: the measured consensus RNA level (nTPM) in every one of the
-  48 tissues, which is what the body map draws. The only classification is HPA's own cutoff
+  51 tissues, which is what the body map draws. The only classification is HPA's own cutoff
   (nTPM >= 1 = "detected"; decision 30/11/2026); no "high/low" bands.
 """
 
@@ -19,8 +19,11 @@ from bula.models import Fact
 
 API = "https://www.proteinatlas.org/api/search_download.php"
 
-# The 48 tissues of HPA's consensus dataset, as named in the search_download column codes
-# (`t_RNA_<tissue>`, returned as "Tissue RNA - <tissue name> [nTPM]").
+# Tissues of HPA's consensus dataset, as named in the search_download column codes
+# (`t_RNA_<tissue>`, returned as "Tissue RNA - <tissue name> [nTPM]"). Skin and stomach were added on
+# 01/12/2026 at the author's request: HPA names them "skin 1" and "stomach 1" (codes t_RNA_skin_1,
+# t_RNA_stomach_1); they are stored as "skin" and "stomach". Endometrium (t_RNA_endometrium_1, "endometrium 1") was added
+# the same way, also at the author's request.
 TISSUES = (
     "adipose_tissue", "adrenal_gland", "amygdala", "appendix", "basal_ganglia", "blood_vessel",
     "bone_marrow", "breast", "cerebellum", "cerebral_cortex", "cervix", "choroid_plexus", "colon",
@@ -29,8 +32,9 @@ TISSUES = (
     "ovary", "pancreas", "parathyroid_gland", "pituitary_gland", "placenta", "prostate", "rectum",
     "retina", "salivary_gland", "seminal_vesicle", "skeletal_muscle", "small_intestine",
     "smooth_muscle", "spinal_cord", "spleen", "testis", "thymus", "thyroid_gland", "tongue",
-    "tonsil", "urinary_bladder", "vagina",
+    "tonsil", "urinary_bladder", "vagina", "skin_1", "stomach_1", "endometrium_1",
 )
+RENAME = {"skin 1": "skin", "stomach 1": "stomach", "endometrium 1": "endometrium"}  # HPA's numbered names -> plain tissue names
 COLUMNS = "g,up,eg,rnats,rnatd,rnatsm," + ",".join(f"t_RNA_{tissue}" for tissue in TISSUES)
 
 # HPA's own cutoff: a gene counts as "detected" in a tissue at nTPM >= 1.
@@ -42,7 +46,8 @@ def _consensus(row: dict) -> dict[str, float]:
     profile = {}
     for key, value in row.items():
         if key.startswith("Tissue RNA - ") and key.endswith(" [nTPM]") and value is not None:
-            profile[key.removeprefix("Tissue RNA - ").removesuffix(" [nTPM]")] = float(value)
+            name = key.removeprefix("Tissue RNA - ").removesuffix(" [nTPM]")
+            profile[RENAME.get(name, name)] = float(value)
     return profile
 
 

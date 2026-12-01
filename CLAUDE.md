@@ -117,5 +117,9 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [ ] Frontend: final site (decide 3Dmol.js vs Mol*), Reactome diagram
 - [ ] Portuguese disease and pathway names from a sourced translation (DeCS/BIREME?)
 - [ ] Sourced lay definitions of technical terms (author-reviewed glossary or DeCS scope notes)
+- [ ] Next generation: send the mechanism fact to the tissue section (`onde_age`), so its opening sentence
+      ("the target of <drug> is…") has a source; the judge removes it today (losartana, ibuprofeno, clopidogrel)
+- [ ] Next generation: rewrite the tissue sections so the text also covers endometrium (added to the data and
+      body map on 01/12/2026 without rewriting text)
 - [ ] Deploy with a live link
 - [ ] README complete: demo GIF, architecture diagram, technical decisions, eval results, limitations

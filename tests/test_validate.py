@@ -78,3 +78,20 @@ def test_doses_and_schedules_are_caught(text):
 ])
 def test_non_dose_numbers_are_not_flagged(text):
     assert not mentions_dose(text)
+
+
+def test_sentences_leaning_on_a_rejected_one_are_dropped_in_a_chain():
+    from bula.writing.validate import Rejection, ValidationReport, drop_dependents
+
+    intro = Sentence("O clopidogrel é ativado pela CYP2C19, uma enzima do fígado.", ["f"])
+    dangling = Sentence("Medicamentos que aumentam a atividade dessa enzima elevam a forma ativa.", ["f"])
+    chained = Sentence("Por isso, a bula orienta evitar esse uso.", ["f"])
+    independent = Sentence("O omeprazol reduz a ação do clopidogrel.", ["f"])
+    after_ok = Sentence("Esse efeito também ocorre com o esomeprazol.", ["f"])  # refers back to a kept sentence
+    report = ValidationReport("interacoes", accepted=[dangling, chained, independent, after_ok],
+                              rejected=[Rejection(intro, ["unsupported"])])
+
+    report = drop_dependents(report, [intro, dangling, chained, independent, after_ok])
+    assert report.accepted == [independent, after_ok]
+    assert {r.sentence.text: r.reasons for r in report.rejected}[dangling.text] == ["depends_on_rejected"]
+    assert {r.sentence.text: r.reasons for r in report.rejected}[chained.text] == ["depends_on_rejected"]

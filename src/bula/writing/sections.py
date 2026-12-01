@@ -21,6 +21,8 @@ GLOBAL_RULES = (
     "Paraphrase faithfully: add no contrast, comparison or conclusion that the facts do not state.",
     "Leave out generic advice from the label (e.g. 'weigh benefits and risks'); keep its specific warnings.",
     "Do not define or explain terms beyond what the facts say: a definition needs a source too.",
+    "Each sentence must stand on its own: name the drug, enzyme, study or combination again instead of "
+    "referring back ('dessa enzima', 'esse uso', 'por isso'), so removing one sentence never breaks the next.",
     "When the label makes a comparison a lay reader could misread (e.g. 'rather than simply to provide "
     "analgesia'), describe what the drug does and leave the comparison out.",
 )
@@ -60,7 +62,9 @@ SECTIONS: tuple[SectionSpec, ...] = (
         "onde_age", "Onde o alvo está no corpo",
         ("target", "tissue_consensus"),  # the target fact links the drug to the genes in the tissue data
         ("Detected expression shows where the drug could act, never where it acts.",
-         "Use only the detected tissues (HPA cutoff nTPM >= 1); do not rank tissues by level."),
+         "Use only the detected tissues (HPA cutoff nTPM >= 1); do not rank tissues by level.",
+         "Name only tissues listed in the facts; say nothing about tissues missing from them "
+         "(a tissue that is not listed was not measured, which is not the same as not detected)."),
     ),
     SectionSpec(
         "efeitos_adversos", "Efeitos adversos",
