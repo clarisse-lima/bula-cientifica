@@ -137,6 +137,11 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   sits only inside section 8 ("8.2 Lactation"), so it is cut out of that section
 - **Mislabelled FDA fields** (checked 01/12/2026): for claritromicina (and paracetamol's IV label), openFDA's
   `nursing_mothers` field holds "8.3 Females and Males of Reproductive Potential", not lactation. Undecided: how to catch this
+- **Approved uses = the label's** (decision 01/12/2026): the "para que serve" section lists the label's uses;
+  ChEMBL indications only when there is no label (dipirona), named as ChEMBL's. ChEMBL lists uses a Brazilian
+  reader would not recognise (ibuprofen: cardiovascular disease, vaginal inflammation)
+- **Older labels mix mechanism and pharmacokinetics** in "clinical pharmacology": it feeds both sections, and
+  each keeps only its part
 - **Half-life is not a dose** (decision 01/12/2026): half-life and time to peak may appear in the pharmacokinetics
   section; amounts, concentrations and schedules may not
 - **Leaflet sections read from the FDA label**: indications, mechanism, boxed warning, contraindications,
