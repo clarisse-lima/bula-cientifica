@@ -193,8 +193,27 @@ What I chose, what I rejected and why. Most of these came from reviewing real ou
 
 Whether the judge is right is measured against my own review of a sample of sentences, not against another model.
 
-<!-- RESULTS: add a table per drug: sentences, rejected (by reason), mechanisms cited / total,
-     tissue problems, doses, cost per page, model and date. Then judge agreement with the author's review. -->
+| Drug | Sentences | Rejected (by reason) | Mechanisms cited | Tissue problems | Doses | Cost per page | Model | Date |
+|-|-|-|-|-|-|-|-|-|
+| clopidogrel | 85 | 3 (4%): unsupported 3 | 1/1 | 0 | 0 | US$ 0.45 | claude-opus-5-5 | 2026-12-01 |
+| ibuprofeno | 91 | 1 (1%): unsupported 1 | 1/1 | 0 | 0 | US$ 0.67 | claude-opus-5-5 | 2026-12-01 |
+| losartana | 81 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.50 | claude-opus-5-5 | 2026-12-01 |
+| omeprazol | 106 | 0 (0%) | 1/1 | 0 | 0 | US$ 0.71 | claude-opus-5-5 | 2026-12-01 |
+| paracetamol | 33 | 0 (0%) | 3/3 | 0 | 0 | US$ 0.24 | claude-opus-5-5 | 2026-12-01 |
+
+Five drugs, 396 sentences, US$ 2.57 in total (writer + judge). All five cite every
+ChEMBL mechanism; no sentence says the drug "acts" in a tissue or names a tissue where its target is not detected,
+and no dose reached the text. Every rejection came from the judge.
+
+**Judge agreement with the author's review** (blind review of a fixed sample: `eval/samples/ibuprofeno-judge-v1.json`,
+labels in `eval/gold/`, criterion "does the cited fact say it?"):
+
+| Sample | Sentences reviewed | Agreement | Judge let through an unsupported sentence | Judge removed a supported sentence |
+|-|-|-|-|-|
+| ibuprofeno v1 | 30 | 93% | 2 of 4 | 0 |
+
+The sample comes from an earlier ibuprofen run, reviewed before the 2026-12-01 texts above. Thirty sentences from one
+drug are a first reading, not an estimate.
 
 ## Known limitations
 - v1 covers a curated set of 20 drugs. Drugs on demand would need a review step first.
