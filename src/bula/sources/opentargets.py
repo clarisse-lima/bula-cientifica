@@ -13,6 +13,21 @@ Each fact keeps both names and both IDs, so the page can show that the link was 
 ontology mapping (decision 30/11/2026: show both names). There is one fact per (disease, ChEMBL
 indication) pair, ID `opentargets:<ensembl>:<disease>:<indication>`, so two indications that map to
 the same disease never overwrite each other.
+
+Evidence types (decision 30/11/2026, by the author, a pharmacist). "Clinical" evidence comes from
+drugs already used for the disease, so citing it to explain why a drug works is circular. Only
+these count as independent support: genetic association, genetic literature, animal model and
+literature. "Literature" in Open Targets is automated text mining (Europe PMC), and is marked so.
+Types the author chose to leave out (rna_expression, 30/11/2026) go to `excluded_evidence` and count
+for nothing. Any other type is left unclassified (never guessed) and reported, so the author can decide.
+
+Evidence level (decision 30/11/2026): each link gets one of three levels, strongest first, with no
+minimum score (a score above zero only means "evidence of this type exists"):
+    genetic_experimental  genetic association, genetic literature or animal model
+    literature_only       only literature, shown with a note that it rests on automated text mining
+    clinical_only         only clinical evidence (circular: never an explanation)
+A link with none of these (only excluded or unclassified types) gets no level (None), and is not
+shown in "why it works" (decision 30/11/2026).
 """
 
 from __future__ import annotations
@@ -40,6 +55,55 @@ query TargetDiseases($ensemblId: String!, $index: Int!, $size: Int!) {
 """
 
 MATCH_TIERS = ("same_id", "obsolete_term", "efo_cross_reference", "mesh_cross_reference")
+
+# Closed lists: a type that is in neither goes to `unclassified_evidence` until the author decides.
+INDEPENDENT_EVIDENCE_TYPES = ("genetic_association", "genetic_literature", "animal_model", "literature")
+CLINICAL_EVIDENCE_TYPES = ("clinical",)
+# Left out by the author's decision (30/11/2026, "for now"): not independent, not clinical, no warning.
+EXCLUDED_EVIDENCE_TYPES = ("rna_expression",)
+TEXT_MINING_EVIDENCE_TYPES = ("literature",)  # Europe PMC text mining, not curated
+
+GENETIC_EXPERIMENTAL_TYPES = ("genetic_association", "genetic_literature", "animal_model")
+LITERATURE_ONLY_NOTE = "Supported only by automated text mining of the literature (Europe PMC)."
+
+
+def _evidence_level(independent: list[dict], clinical: dict[str, float]) -> str | None:
+    """The strongest level present; a type counts when its score is above zero (no other cutoff)."""
+    present = {item["type"] for item in independent if item["score"] > 0}
+    if present & set(GENETIC_EXPERIMENTAL_TYPES):
+        return "genetic_experimental"
+    if present & set(TEXT_MINING_EVIDENCE_TYPES):
+        return "literature_only"
+    if any(score > 0 for score in clinical.values()):
+        return "clinical_only"
+    return None
+
+
+def _classify_evidence(datatype_scores: list[dict]) -> dict:
+    """Split Open Targets evidence scores into independent, clinical (circular), excluded and unclassified."""
+    independent, clinical, excluded, unclassified = [], {}, {}, {}
+    for item in datatype_scores:
+        kind, score = item["id"], item["score"]
+        if kind in INDEPENDENT_EVIDENCE_TYPES:
+            independent.append({
+                "type": kind,
+                "score": score,
+                "automated_text_mining": kind in TEXT_MINING_EVIDENCE_TYPES,
+            })
+        elif kind in CLINICAL_EVIDENCE_TYPES:
+            clinical[kind] = score
+        elif kind in EXCLUDED_EVIDENCE_TYPES:
+            excluded[kind] = score
+        else:
+            unclassified[kind] = score
+    return {
+        "independent_evidence": independent,
+        "clinical_evidence": clinical,
+        "excluded_evidence": excluded,
+        "unclassified_evidence": unclassified,
+        "evidence_level": (level := _evidence_level(independent, clinical)),
+        "evidence_level_note": LITERATURE_ONLY_NOTE if level == "literature_only" else None,
+    }
 
 
 def _norm(term_id: str) -> str:
@@ -124,7 +188,9 @@ def associations_for_indications(
                     "chembl_indication_fact_id": indication.id,
                     "matched_via": tier,
                     "overall_score": row["score"],
-                    "scores_by_evidence_type": {item["id"]: item["score"] for item in row["datatypeScores"]},
+                    "overall_score_note": "Open Targets overall score; it includes clinical evidence, "
+                                          "so it is not independent support.",
+                    **_classify_evidence(row["datatypeScores"]),
                 },
             ))
     return list(facts.values())

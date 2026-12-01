@@ -23,7 +23,7 @@ The writing step may only use facts, and every sentence must cite them.
 | Pathways | Reactome |
 | Tissue expression | Human Protein Atlas |
 | Label: adverse reactions, interactions, boxed warnings | openFDA |
-| Target–disease evidence | Open Targets (pending live validation) |
+| Target–disease evidence | Open Targets |
 
 ## Run it locally (Windows / PowerShell)
 
@@ -61,3 +61,17 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   concept to a pharmacist ("hypertension" vs "hypertensive disorder"), so the page shows both and says
   the link comes from an ontology mapping. There is one fact per (disease, ChEMBL indication) pair, so when two
   indications map to the same disease each one keeps its own fact, and every citation points to one link.
+- **"Why it works" never leans on clinical evidence.** In Open Targets, "clinical" evidence comes from
+  drugs already used for the disease, so citing it to explain why a drug works for that disease is
+  circular: it is the conclusion used as the proof. I count as independent only genetic association,
+  genetic literature, animal model and literature, and I label literature as what it is in Open Targets:
+  automated text mining, not a curated review. RNA expression is left out for now: it counts for nothing.
+  I do not classify new evidence types by default: if Open Targets returns another one, `collect` warns and
+  I decide.
+- **Three levels of evidence, not "independent: yes/no".** A link backed by genetics or an animal model is
+  not the same as a link that only shows up in text-mined papers, and the page should not say both the same
+  way. Each link gets the strongest level it has: genetic/experimental (genetic association, genetic
+  literature, animal model), literature only (always shown with a note that it rests only on automated text
+  mining) or clinical only (never used as an explanation). There is no minimum score: any minimum I picked
+  would be arbitrary, so a type either has evidence or it does not. A link that fits none of the three
+  levels (only evidence types I left out or have not classified yet) does not appear in "why it works".

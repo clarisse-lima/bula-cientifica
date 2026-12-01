@@ -1,3 +1,5 @@
+import pytest
+
 from conftest import CHEMBL, FakeFetcher, load
 
 from bula.sources import alphafold, chembl, hpa, openfda, opentargets, reactome
@@ -224,3 +226,77 @@ def test_opentargets_two_indications_on_one_disease_keep_both_links():
         assert sorted(f.data["chembl_indication"] for f in facts) == ["first", "second"]
         assert sorted(f.id for f in facts) == ["opentargets:ENSG1:MONDO_1:EFO_0000001",
                                                "opentargets:ENSG1:MONDO_1:EFO_0000002"]
+
+
+def test_opentargets_separates_independent_from_clinical_evidence(losartan_fetcher):
+    losartan_fetcher.routes[opentargets.API] = load("opentargets_AGTR1.json")
+    facts = opentargets.associations_for_indications(
+        losartan_fetcher, "ENSG00000144891", _losartan_indications(losartan_fetcher))
+    by_disease = {f.data["disease_id"]: f.data for f in facts}
+
+    # Hypertension: independent evidence (literature, animal model, genetic literature) + clinical.
+    hypertension = by_disease["MONDO_0005044"]
+    assert hypertension["evidence_level"] == "genetic_experimental"  # animal model, genetic literature
+    assert hypertension["evidence_level_note"] is None
+    assert {e["type"] for e in hypertension["independent_evidence"]} == {
+        "literature", "animal_model", "genetic_literature"}
+    assert hypertension["clinical_evidence"] == {"clinical": pytest.approx(0.999, abs=1e-3)}
+    assert hypertension["unclassified_evidence"] == {}
+    assert hypertension["excluded_evidence"] == {}
+    assert "scores_by_evidence_type" not in hypertension  # the mixed dict is gone
+
+    # Only literature is marked as automated text mining.
+    mining = {e["type"]: e["automated_text_mining"] for e in hypertension["independent_evidence"]}
+    assert mining == {"literature": True, "animal_model": False, "genetic_literature": False}
+
+    # Proteinuria: only clinical evidence -> circular, no independent support.
+    proteinuria = by_disease["HP_0000093"]
+    assert proteinuria["evidence_level"] == "clinical_only"
+
+    # Kidney disorder: literature (text mining) + clinical -> literature only, with the warning note.
+    kidney = by_disease["MONDO_0005240"]
+    assert kidney["evidence_level"] == "literature_only"
+    assert "automated text mining" in kidney["evidence_level_note"]
+    assert proteinuria["independent_evidence"] == []
+    assert set(proteinuria["clinical_evidence"]) == {"clinical"}
+
+
+def test_opentargets_unknown_evidence_type_is_left_unclassified():
+    indication = Fact(id="chembl:indication:X:EFO:0000537", source="chembl", kind="indication",
+                      url="u", data={"term": "hypertension", "efo_id": "EFO:0000537", "mesh_id": None})
+    row = {"disease": {"id": "EFO_0000537", "name": "hypertension", "obsoleteTerms": [], "dbXRefs": []},
+           "score": 0.5,
+           "datatypeScores": [{"id": "clinical", "score": 0.9}, {"id": "new_type", "score": 0.3}]}
+    response = {"data": {"target": {"approvedSymbol": "G",
+                                    "associatedDiseases": {"count": 1, "rows": [row]}}}}
+    [fact] = opentargets.associations_for_indications(
+        FakeFetcher({opentargets.API: response}), "ENSG1", [indication])
+
+    # Not guessed: neither independent nor clinical, and it does not count as independent support.
+    assert fact.data["unclassified_evidence"] == {"new_type": 0.3}
+    assert fact.data["independent_evidence"] == []
+    assert fact.data["evidence_level"] == "clinical_only"  # the unknown type adds nothing
+
+
+def test_opentargets_zero_score_is_not_independent_support():
+    data = opentargets._classify_evidence([{"id": "animal_model", "score": 0.0}])
+    assert data["evidence_level"] is None
+
+
+def test_opentargets_rna_expression_is_excluded_by_decision():
+    data = opentargets._classify_evidence([{"id": "rna_expression", "score": 0.3}])
+    assert data["excluded_evidence"] == {"rna_expression": 0.3}
+    assert data["unclassified_evidence"] == {}
+    assert data["evidence_level"] is None  # not one of the three levels: no level is invented
+
+
+def test_opentargets_evidence_level_takes_the_strongest_present():
+    def level(*scores):
+        return opentargets._classify_evidence([{"id": k, "score": v} for k, v in scores])["evidence_level"]
+
+    assert level(("literature", 0.9), ("genetic_association", 0.01), ("clinical", 1.0)) == "genetic_experimental"
+    assert level(("genetic_literature", 0.2)) == "genetic_experimental"
+    assert level(("literature", 0.01), ("clinical", 0.99)) == "literature_only"  # no minimum score
+    assert level(("literature", 0.3), ("animal_model", 0.0)) == "literature_only"  # zero = absent
+    assert level(("clinical", 0.5), ("rna_expression", 0.8)) == "clinical_only"
+    assert level() is None

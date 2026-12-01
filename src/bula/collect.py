@@ -104,12 +104,19 @@ def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = True) -> DrugF
             if expression:
                 add(expression)
                 if use_opentargets:
-                    add(safely(
+                    evidence = safely(
                         f"opentargets {gene}",
                         lambda: opentargets.associations_for_indications(
                             fetcher, expression[0].data["ensembl_id"], indication_facts
                         ),
-                    ))
+                    ) or []
+                    add(evidence)
+                    for fact in evidence:
+                        for kind in fact.data["unclassified_evidence"]:
+                            result.warnings.append(
+                                f"opentargets: evidence type '{kind}' is not classified as independent "
+                                f"or clinical ({gene} - {fact.data['disease']}); ask the author"
+                            )
             else:
                 result.warnings.append(f"hpa: no expression data for {gene}")
 

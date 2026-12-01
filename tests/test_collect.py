@@ -59,3 +59,22 @@ def test_unknown_molecule_stops_early_with_warning():
                      FakeFetcher({f"{CHEMBL}/molecule.json": {"molecules": []}}))
     assert result.facts == []
     assert result.warnings == ["chembl: no molecule named NOPE"]
+
+
+def test_unclassified_evidence_type_becomes_a_warning(losartan_fetcher):
+    import copy
+
+    from conftest import load
+
+    response = copy.deepcopy(load("opentargets_AGTR1.json"))
+    for row in response["data"]["target"]["associatedDiseases"]["rows"]:
+        if row["disease"]["id"] == "MONDO_0005044":
+            row["datatypeScores"].append({"id": "new_type", "score": 0.2})
+            row["datatypeScores"].append({"id": "rna_expression", "score": 0.2})  # excluded: no warning
+    losartan_fetcher.routes["https://api.platform.opentargets.org/api/v4/graphql"] = response
+
+    result = collect(load_drug("losartana"), losartan_fetcher)
+    assert result.warnings == [
+        "opentargets: evidence type 'new_type' is not classified as independent "
+        "or clinical (AGTR1 - hypertensive disorder); ask the author"
+    ]
