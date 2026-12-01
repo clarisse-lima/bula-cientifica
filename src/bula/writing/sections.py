@@ -20,6 +20,8 @@ GLOBAL_RULES = (
     "Apply these rules silently: never mention them, the facts, the aliases or how the data is organized.",
     "Paraphrase faithfully: add no contrast, comparison or conclusion that the facts do not state.",
     "Leave out generic advice from the label (e.g. 'weigh benefits and risks'); keep its specific warnings.",
+    "When the label makes a comparison a lay reader could misread (e.g. 'rather than simply to provide "
+    "analgesia'), describe what the drug does and leave the comparison out.",
 )
 
 
