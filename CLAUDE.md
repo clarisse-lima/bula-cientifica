@@ -67,8 +67,9 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - **Body map = HPA consensus nTPM, cutoff ≥ 1 nTPM = "detected"** (HPA's own). No custom low/medium/high bands;
   detected tissues are painted with intensity proportional to nTPM (01/12/2026).
 - **The tissue section (`onde_age`) is written by code** (`bula.writing.tissue_text`), not by the model
-  (01/12/2026): top tissue + nTPM, ratio to the second, HPA's classification in quotes, the other detected
-  tissues with values, and the "may act, not acts" warning. Portuguese tissue names and prepositions are
+  (01/12/2026): first the "may act, not acts" warning with a link to "Como funciona" (where it acts, per the
+  label, or ChEMBL without a label mechanism), then per gene: top tissue + nTPM "measured by HPA", ratio to the
+  second, HPA's classification in quotes, the other detected tissues with values. Portuguese tissue names and prepositions are
   hand-written in `prototype/terms_pt.json` (`tissues`, `tissues_in`).
 - **Adverse effects in three separate layers:** label (established), off-target × tissue (hypothesis),
   FAERS (reports, never causation).

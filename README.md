@@ -165,8 +165,12 @@ What I chose, what I rejected and why. Most of these came from reviewing real ou
   It is numbers and lists, so code gives every value exactly as HPA has it, for free. For each target gene it
   says which tissue has the highest level and its nTPM, how many times it is the second one, HPA's
   classification in HPA's own words (in quotes, e.g. "Tissue enhanced"), and the other detected tissues from
-  highest to lowest with their values. Each sentence cites the HPA fact it comes from. It ends, as before, with
-  the warning that having the RNA in a tissue shows where the drug *may* act, not where it acts. On 30/11 I had
+  highest to lowest with their values. Each sentence cites the HPA fact it comes from, and the first one says
+  the level was "measured by HPA". The warning that having the RNA in a tissue shows where the drug *may* act,
+  not where it acts, comes **before** any number, and it links to "Como funciona", which is where the page says
+  where the drug acts according to the label (or to ChEMBL when the label has no mechanism section, as with
+  paracetamol's over-the-counter label). At the end of the text the warning was not enough: reading "the
+  highest level of AGTR1 is in the placenta" first, a lay reader could still conclude that losartan acts there. On 30/11 I had
   decided not to rank tissues because a ranking suggests a clinical meaning: the adrenal gland (34) and the
   kidney (17) are far below the liver (90) for AGTR1, yet that is where losartan acts. I changed my mind
   because hiding the numbers does not prevent that misreading; showing the real values, with HPA's
