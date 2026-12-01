@@ -50,7 +50,8 @@
   "urinary bladder": "bexiga",
   "vagina": "vagina",
   "skin": "pele",
-  "stomach": "estômago"
+  "stomach": "estômago",
+  "endometrium": "endométrio"
  },
  "mechanisms": {
   "Anandamide amidohydrolase inhibitor": "Inibidor da amida hidrolase de ácidos graxos (FAAH)",

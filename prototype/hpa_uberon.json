@@ -138,6 +138,9 @@
   ],
   "stomach": [
    "UBERON_0000945"
+  ],
+  "endometrium": [
+   "UBERON_0001295"
   ]
  }
 }
