@@ -49,8 +49,12 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
 3. General web: never the only source of a claim.
 
 ### Decision (30/11/2026): ChEMBL is the single source of truth for mechanism of action in v1
-- The mechanism section shows exactly what ChEMBL records: every mechanism record, with its references.
-  When ChEMBL has several records (paracetamol: 3), all are shown; none is dropped or merged.
+- The mechanism section shows exactly what ChEMBL records: every distinct mechanism, with its references.
+  When ChEMBL has several mechanisms (paracetamol: 3), all are shown; none is dropped.
+- Update (01/12/2026): ChEMBL records the same mechanism once per salt or form (clopidogrel: 4 records,
+  amlodipine: 3, ibuprofen: 3). Records with the same mechanism, action type and target are merged into one
+  fact, which keeps every record ID, every form and the union of the references. Different mechanisms are
+  never merged.
 - Why: one source = consistent, reproducible pages, and an automatic eval (target correctness vs ChEMBL).
 - Trade-off: ChEMBL can lag behind the literature (e.g. dipirona: only COX recorded, while papers discuss
   other pathways). Mitigation: the section is labelled "Mecanismo segundo o ChEMBL", with a link to the record.
@@ -112,14 +116,30 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   Always resolve the parent and query by `parent_molecule_chembl_id`
 - **Multiple mechanism records** (checked 30/11/2026): paracetamol has 3 in ChEMBL
   (COX inhibition, FAAH, TRPV1 via the metabolite AM404). Show all three
+- **Same mechanism once per salt** (checked 01/12/2026): 6 of the 20 drugs repeat one mechanism per salt or
+  form (anlodipino, clopidogrel, ibuprofeno, omeprazol, varfarina, salbutamol). Merged into one fact
 - **Reference quality inside curated data**: some ChEMBL mechanism references are Wikipedia →
   show PubMed references first and label the rest
 - **"Tissue enhanced" ≠ "where the drug acts"** (checked 30/11/2026): HPA marks AGTR1 as enhanced in liver
   and placenta, while losartan acts on vessels, adrenal gland and kidney. The text must never turn this
   field into "acts in the liver". The body map uses the full consensus profile (48 tissues, nTPM), stored as a
   separate fact, with HPA's own cutoff (nTPM ≥ 1 = detected) and no custom bands (decided 30/11/2026)
-- **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations): pick the most
-  recent single-ingredient label with a mechanism section
+- **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations). Rule (01/12/2026):
+  single-ingredient prescription label for the drug's main route (`fda_route`: oral, inhalation for salbutamol),
+  current label format first, then the most recent; any route as a last resort, with a warning
+- **Main route matters**: sorting by date alone picked intravenous ibuprofen (Caldolor)
+- **Paracetamol uses the over-the-counter label** (decision 01/12/2026): in the US oral acetaminophen is sold
+  over the counter, so there is no oral prescription label. `fda_product_type: HUMAN OTC DRUG` picks the oral
+  "Drug Facts" label: purpose, uses, warnings, do not use, ask a doctor, stop use, pregnancy or breast-feeding.
+  It has no mechanism section (ChEMBL covers it). Its warnings quote a daily maximum: never turn it into a dose
+- **Two label formats**: older labels have no mechanism section (all 91 oral ibuprofen labels); the mechanism is
+  read from "clinical pharmacology", and warnings + precautions are joined. In current labels lactation often
+  sits only inside section 8 ("8.2 Lactation"), so it is cut out of that section
+- **Mislabelled FDA fields** (checked 01/12/2026): for claritromicina (and paracetamol's IV label), openFDA's
+  `nursing_mothers` field holds "8.3 Females and Males of Reproductive Potential", not lactation. Undecided: how to catch this
+- **Leaflet sections read from the FDA label**: indications, mechanism, boxed warning, contraindications,
+  warnings and precautions, adverse reactions, interactions, pregnancy, lactation, pediatric use, geriatric
+  use, pharmacokinetics, overdose. Never dosing. Overdose text can quote amounts: never turn them into doses
 - **Prodrugs** (clopidogrel, enalapril, prednisona, sinvastatina, omeprazol, and losartana's active metabolite):
   the active molecule ≠ what is swallowed
 - **Non-human targets** (amoxicilina, claritromicina → bacterial proteins; AlphaFold DB has them too; no human tissue map)

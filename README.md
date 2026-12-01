@@ -13,7 +13,7 @@ fetch  ->  normalize into facts  ->  write text from facts only  ->  validate ci
 (done)          (done)                    (next)                       (next)              (next)
 ```
 
-Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:220`) and a link.
+Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST`) and a link.
 The writing step may only use facts, and every sentence must cite them.
 
 | What | Source |
@@ -42,9 +42,20 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
 - **Compile, don't chat.** Pages are generated in batch and reviewed, not answered live.
 - **ChEMBL is the single source of truth for mechanism of action (v1).** Consistent pages and an
   automatic eval. Trade-off: ChEMBL can lag behind the literature; the section says "according to ChEMBL".
+- **One mechanism per mechanism, not per salt.** ChEMBL records the same mechanism once for each salt or
+  form, so the clopidogrel page would say "P2Y12 antagonist" four times. Records with the same mechanism,
+  action type and target become one fact that keeps all the record IDs and references. Mechanisms that
+  are really different stay apart: paracetamol still shows three.
 - **Always query ChEMBL by parent molecule.** Mechanisms can be recorded under a salt or another form
   (losartan → losartan potassium; dipirona → dipyrone, parent metamizole).
 - **A failing source becomes a warning, not a crash.** A page with a known gap is still useful.
+- **The leaflet comes from the label of the form people actually use.** Taking the most recent FDA label
+  gave ibuprofen the intravenous product, whose adverse effects and interactions are not those of a tablet.
+  Each drug now has a main route (oral, inhalation for salbutamol) and the label must match it. Many
+  generic labels still use the older format, with no mechanism section, so I accept both formats and
+  prefer the current one. The page shows every leaflet section the label has, except dosing. Paracetamol
+  is the exception to "prescription label": in the US the oral form is sold over the counter, so its page
+  uses the over-the-counter "Drug Facts" label, which is shorter but is the product people actually take.
 - **Injected fetcher.** One place for timeouts, retries (5xx/429) and the disk cache; tests run offline.
 - **"Tissue enhanced" is not "where the drug acts".** AGTR1 is enhanced in liver and placenta, but
   losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two. So HPA gives

@@ -1,0 +1,111 @@
+{
+ "mechanisms": [
+  {
+   "action_type": "ANTAGONIST",
+   "binding_site_comment": null,
+   "direct_interaction": 1,
+   "disease_efficacy": 1,
+   "max_phase": 4,
+   "mec_id": 1501,
+   "mechanism_comment": "Irreversible inhibitor",
+   "mechanism_of_action": "Purinergic receptor P2Y12 antagonist",
+   "mechanism_refs": [
+    {
+     "ref_id": "setid=0078fb3d-3595-4ae1-a059-1d5e81c879cf",
+     "ref_type": "DailyMed",
+     "ref_url": "http://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0078fb3d-3595-4ae1-a059-1d5e81c879cf"
+    }
+   ],
+   "molecular_mechanism": 1,
+   "molecule_chembl_id": "CHEMBL1083385",
+   "parent_molecule_chembl_id": "CHEMBL1771",
+   "record_id": 1344704,
+   "selectivity_comment": null,
+   "site_id": null,
+   "target_chembl_id": "CHEMBL2001",
+   "variant_sequence": null
+  },
+  {
+   "action_type": "ANTAGONIST",
+   "binding_site_comment": null,
+   "direct_interaction": 1,
+   "disease_efficacy": 1,
+   "max_phase": 4,
+   "mec_id": 9915,
+   "mechanism_comment": null,
+   "mechanism_of_action": "Purinergic receptor P2Y12 antagonist",
+   "mechanism_refs": [
+    {
+     "ref_id": "https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-hcs",
+     "ref_type": "EMA",
+     "ref_url": "https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-hcs"
+    }
+   ],
+   "molecular_mechanism": 1,
+   "molecule_chembl_id": "CHEMBL6068338",
+   "parent_molecule_chembl_id": "CHEMBL1771",
+   "record_id": 4658709,
+   "selectivity_comment": null,
+   "site_id": null,
+   "target_chembl_id": "CHEMBL2001",
+   "variant_sequence": null
+  },
+  {
+   "action_type": "ANTAGONIST",
+   "binding_site_comment": null,
+   "direct_interaction": 1,
+   "disease_efficacy": 1,
+   "max_phase": 4,
+   "mec_id": 9963,
+   "mechanism_comment": null,
+   "mechanism_of_action": "Purinergic receptor P2Y12 antagonist",
+   "mechanism_refs": [
+    {
+     "ref_id": "https://www.ema.europa.eu/en/medicines/human/EPAR/grepid",
+     "ref_type": "EMA",
+     "ref_url": "https://www.ema.europa.eu/en/medicines/human/EPAR/grepid"
+    }
+   ],
+   "molecular_mechanism": 1,
+   "molecule_chembl_id": "CHEMBL6068333",
+   "parent_molecule_chembl_id": "CHEMBL1771",
+   "record_id": 4658704,
+   "selectivity_comment": null,
+   "site_id": null,
+   "target_chembl_id": "CHEMBL2001",
+   "variant_sequence": null
+  },
+  {
+   "action_type": "ANTAGONIST",
+   "binding_site_comment": null,
+   "direct_interaction": 1,
+   "disease_efficacy": 1,
+   "max_phase": 4,
+   "mec_id": 10003,
+   "mechanism_comment": null,
+   "mechanism_of_action": "Purinergic receptor P2Y12 antagonist",
+   "mechanism_refs": [
+    {
+     "ref_id": "https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-teva-pharma-bv",
+     "ref_type": "EMA",
+     "ref_url": "https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-teva-pharma-bv"
+    }
+   ],
+   "molecular_mechanism": 1,
+   "molecule_chembl_id": "CHEMBL6068343",
+   "parent_molecule_chembl_id": "CHEMBL1771",
+   "record_id": 4658714,
+   "selectivity_comment": null,
+   "site_id": null,
+   "target_chembl_id": "CHEMBL2001",
+   "variant_sequence": null
+  }
+ ],
+ "page_meta": {
+  "limit": 20,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total_count": 4
+ }
+}

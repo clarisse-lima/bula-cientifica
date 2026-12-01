@@ -14,9 +14,10 @@ def test_mechanism_is_queried_by_parent_id(losartan_fetcher):
     assert url.endswith("/mechanism.json")
     assert params == {"parent_molecule_chembl_id": "CHEMBL191"}
     # The record lives under the salt (losartan potassium), not the parent: keep that visible.
-    assert facts[0].data["recorded_under"] == "CHEMBL995"
+    assert facts[0].data["recorded_under"] == ["CHEMBL995"]
     assert facts[0].data["action_type"] == "ANTAGONIST"
-    assert facts[0].id == "chembl:mechanism:220"
+    assert facts[0].data["chembl_record_ids"] == [220]
+    assert facts[0].id == "chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST"
 
 
 def test_dipyrone_mechanism_found_through_metamizole_parent():
@@ -24,7 +25,7 @@ def test_dipyrone_mechanism_found_through_metamizole_parent():
     facts = chembl.mechanisms(fetcher, "CHEMBL461522")
     assert len(facts) == 1
     assert facts[0].data["mechanism_of_action"] == "Cyclooxygenase inhibitor"
-    assert facts[0].data["recorded_under"] == "CHEMBL3989803"
+    assert facts[0].data["recorded_under"] == ["CHEMBL3989803"]
 
 
 def test_paracetamol_keeps_all_three_mechanisms_and_sorts_pubmed_first():
@@ -50,7 +51,30 @@ def test_pagination_follows_next_link():
         f"{CHEMBL}/mechanism.json": page_1,
         "https://www.ebi.ac.uk/chembl/api/data/mechanism.json?offset=20": page_2,
     })
-    assert [f.id for f in chembl.mechanisms(fetcher, "P")] == ["chembl:mechanism:1", "chembl:mechanism:2"]
+    assert [f.id for f in chembl.mechanisms(fetcher, "P")] == ["chembl:mechanism:P:T1:X", "chembl:mechanism:P:T2:X"]
+
+
+def test_same_mechanism_recorded_per_salt_becomes_one_fact():
+    # Real response: clopidogrel has 4 records of the same P2Y12 antagonism, one per salt.
+    fetcher = FakeFetcher({f"{CHEMBL}/mechanism.json": load("chembl_mechanism_clopidogrel.json")})
+    [fact] = chembl.mechanisms(fetcher, "CHEMBL1771")
+    assert fact.id == "chembl:mechanism:CHEMBL1771:CHEMBL2001:ANTAGONIST"
+    assert fact.data["chembl_record_ids"] == [1501, 9915, 9963, 10003]
+    assert fact.data["recorded_under"] == ["CHEMBL1083385", "CHEMBL6068338", "CHEMBL6068333", "CHEMBL6068343"]
+    assert fact.data["comments"] == ["Irreversible inhibitor"]
+    # References from every record are kept, without duplicates.
+    types = [ref["type"] for ref in fact.data["references"]]
+    assert "DailyMed" in types and "EMA" in types
+    keys = [(ref["type"], ref["id"]) for ref in fact.data["references"]]
+    assert len(keys) == len(set(keys))
+
+
+def test_different_mechanisms_are_never_merged():
+    records = [{"mec_id": n, "mechanism_of_action": "Cyclooxygenase inhibitor", "action_type": action,
+                "target_chembl_id": target, "molecule_chembl_id": "M"}
+               for n, action, target in [(1, "INHIBITOR", "T1"), (2, "INHIBITOR", "T2"), (3, "AGONIST", "T1")]]
+    fetcher = FakeFetcher({f"{CHEMBL}/mechanism.json": {"mechanisms": records}})
+    assert len(chembl.mechanisms(fetcher, "P")) == 3
 
 
 def test_target_extracts_accession_gene_and_pdb_structures(losartan_fetcher):
@@ -300,3 +324,113 @@ def test_opentargets_evidence_level_takes_the_strongest_present():
     assert level(("literature", 0.3), ("animal_model", 0.0)) == "literature_only"  # zero = absent
     assert level(("clinical", 0.5), ("rna_expression", 0.8)) == "clinical_only"
     assert level() is None
+
+
+class _RouteFetcher:
+    """openFDA answers differently with and without the route filter."""
+
+    def __init__(self, with_route, without_route):
+        self.with_route, self.without_route, self.queries = with_route, without_route, []
+
+    def get_json(self, url, params=None):
+        self.queries.append(params["search"])
+        return self.with_route if "openfda.route" in params["search"] else self.without_route
+
+
+def _label(set_id, route, **sections):
+    return {"set_id": set_id, "effective_time": "20260101",
+            "openfda": {"generic_name": ["IBUPROFEN"], "route": [route]},
+            "mechanism_of_action": ["COX inhibitor."], **sections}
+
+
+def test_openfda_picks_the_label_of_the_main_route():
+    oral = _label("oral-1", "ORAL")
+    fetcher = _RouteFetcher({"results": [oral]}, {"results": [_label("iv-1", "INTRAVENOUS"), oral]})
+    facts = openfda.label_sections(fetcher, "ibuprofen", "ORAL")
+    assert 'openfda.route:"ORAL"' in fetcher.queries[0]
+    assert all(":oral-1:" in f.id for f in facts)
+    assert facts[0].data["route"] == ["ORAL"] and facts[0].data["route_matched"] is True
+
+
+def test_openfda_falls_back_to_any_route_and_says_so():
+    fetcher = _RouteFetcher({"results": []}, {"results": [_label("iv-1", "INTRAVENOUS")]})
+    facts = openfda.label_sections(fetcher, "ibuprofen", "ORAL")
+    assert len(fetcher.queries) == 2
+    assert facts[0].data["route_matched"] is False
+    assert facts[0].data["wanted_route"] == "ORAL"
+
+
+def test_openfda_reads_every_leaflet_section_from_an_older_format_label():
+    # Real response: the most recent oral prescription label is a combination (skipped);
+    # the single-ingredient one uses the older label format.
+    data = load("openfda_label_ibuprofen_oral.json")
+    facts = openfda.label_sections(FakeFetcher({openfda.API: data}), "ibuprofen", "ORAL")
+    by_kind = {f.kind: f.data for f in facts}
+
+    assert {f.data["generic_name"] for f in facts} == {"IBUPROFEN"}
+    assert facts[0].data["route"] == ["ORAL"]
+    # Older format: mechanism lives in "clinical pharmacology", warnings and precautions are split.
+    assert by_kind["label_mechanism_of_action"]["label_fields"] == ["clinical_pharmacology"]
+    assert "prostaglandin" in by_kind["label_mechanism_of_action"]["text"]
+    assert by_kind["label_warnings_and_precautions"]["label_fields"] == ["warnings", "precautions"]
+    assert by_kind["label_lactation"]["label_fields"] == ["nursing_mothers"]
+    for kind in ("label_pregnancy", "label_pediatric_use", "label_geriatric_use", "label_overdosage",
+                 "label_boxed_warning", "label_adverse_reactions", "label_drug_interactions"):
+        assert kind in by_kind, kind
+    # Dosing is never read.
+    assert not {"label_dosage_and_administration", "label_dosage_forms_and_strengths"} & set(by_kind)
+    assert not any(field.startswith("dosage") for d in by_kind.values() for field in d["label_fields"])
+
+
+def test_openfda_prefers_the_current_label_format():
+    old_newer = {**_label("old", "ORAL"), "effective_time": "20260601"}
+    del old_newer["mechanism_of_action"]
+    old_newer["clinical_pharmacology"] = ["Older label."]
+    current_older = {**_label("current", "ORAL"), "effective_time": "20250101"}
+    fetcher = _RouteFetcher({"results": [old_newer, current_older]}, {"results": []})
+    facts = openfda.label_sections(fetcher, "ibuprofen", "ORAL")
+    assert all(":current:" in f.id for f in facts)
+
+
+def test_openfda_current_format_uses_its_own_sections():
+    label = _label("plr", "ORAL", warnings_and_cautions=["W."], warnings=["old W."], lactation=["L."])
+    facts = openfda.label_sections(FakeFetcher({openfda.API: {"results": [label]}}), "ibuprofen", "ORAL")
+    by_kind = {f.kind: f.data for f in facts}
+    assert by_kind["label_warnings_and_precautions"]["text"] == "W."
+    assert by_kind["label_lactation"]["label_fields"] == ["lactation"]
+
+
+def test_openfda_takes_lactation_from_section_8_when_it_has_no_field():
+    usp = ("8.1 Pregnancy Risk Summary Stop the drug (see 8.2 ). "
+           "8.2 Lactation Risk Summary It is not known whether the drug is excreted in human milk. "
+           "8.4 Pediatric Use Safety not established.")
+    label = _label("plr", "ORAL", use_in_specific_populations=[usp])
+    facts = openfda.label_sections(FakeFetcher({openfda.API: {"results": [label]}}), "x", "ORAL")
+    lactation = next(f.data for f in facts if f.kind == "label_lactation")
+    assert lactation["label_fields"] == ["use_in_specific_populations#8.2"]
+    assert lactation["text"] == ("8.2 Lactation Risk Summary It is not known whether the drug "
+                                 "is excreted in human milk.")
+
+
+def test_openfda_over_the_counter_label_for_paracetamol():
+    # Real response: oral paracetamol in the US is sold over the counter ("Drug Facts" label).
+    data = load("openfda_label_acetaminophen_otc.json")
+    fetcher = FakeFetcher({openfda.API: data})
+    facts = openfda.label_sections(fetcher, "acetaminophen", "ORAL", "HUMAN OTC DRUG")
+    by_kind = {f.kind: f.data for f in facts}
+
+    assert 'openfda.product_type:"HUMAN OTC DRUG"' in fetcher.calls[0][2]["search"]
+    assert {f.data["generic_name"] for f in facts} == {"ACETAMINOPHEN"}  # the combination is skipped
+    assert {f.data["product_type"] for f in facts} == {"HUMAN OTC DRUG"}
+    for kind in ("label_purpose", "label_indications_and_usage", "label_do_not_use", "label_ask_doctor",
+                 "label_stop_use", "label_pregnancy_or_breast_feeding", "label_warnings_and_precautions"):
+        assert kind in by_kind, kind
+    assert "label_mechanism_of_action" not in by_kind  # Drug Facts labels have none: ChEMBL covers it
+    # The label has dosing directions; they are never read.
+    assert not any(field.startswith("dosage") for d in by_kind.values() for field in d["label_fields"])
+
+
+def test_openfda_defaults_to_prescription_labels():
+    fetcher = FakeFetcher({openfda.API: {"results": []}})
+    openfda.label_sections(fetcher, "losartan", "ORAL")
+    assert 'openfda.product_type:"HUMAN PRESCRIPTION DRUG"' in fetcher.calls[0][2]["search"]
