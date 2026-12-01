@@ -59,7 +59,10 @@ def _usable(fact: Fact) -> bool:
 
 
 def build_brief(drug: DrugFacts, section: SectionSpec) -> Brief | None:
-    """The facts one section may use, in collection order. None when the section has nothing to say."""
+    """The facts one section may use, in collection order. None when the section has nothing to say,
+    or when code writes it (no model ever sees its facts)."""
+    if section.by_code:
+        return None
     present = {fact.kind for fact in drug.facts}
     replaced = {kind for kind, replacements in section.fallbacks if present & set(replacements)}
     facts = [fact for fact in drug.facts

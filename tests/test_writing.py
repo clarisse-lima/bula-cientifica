@@ -33,13 +33,13 @@ def test_aliases_are_short_sequential_and_map_back_to_real_ids(losartan_fetcher)
     assert "chembl:mechanism" not in brief.prompt_facts()
 
 
-def test_hpa_enhanced_classification_never_reaches_the_writer(losartan_fetcher):
-    # "Tissue enhanced" is not "where the drug acts": only the measured profile is writable.
+def test_hpa_facts_never_reach_the_writer_model(losartan_fetcher):
+    # The tissue section is written by code (bula.writing.tissue_text): no brief, no model call.
     drug = _losartan(losartan_fetcher)
     for spec in SECTIONS:
         brief = build_brief(drug, spec)
-        assert not brief or "tissue_expression" not in {f.kind for f in brief.facts}
-    assert {f.kind for f in build_brief(drug, SECTION["onde_age"]).facts} == {"target", "tissue_consensus"}
+        assert not brief or not {"tissue_expression", "tissue_consensus"} & {f.kind for f in brief.facts}
+    assert build_brief(drug, SECTION["onde_age"]) is None
 
 
 def test_evidence_links_reach_the_writer_without_scores(losartan_fetcher):
@@ -153,10 +153,14 @@ def test_pipeline_writes_and_validates_every_section_with_facts(losartan_fetcher
     keys = [s["key"] for s in result["sections"]]
     assert "como_funciona" in keys
     assert "farmacocinetica" not in keys  # the recorded label has no pharmacokinetics: section skipped
-    for section in result["sections"]:
+    written = [s for s in result["sections"] if s["key"] != "onde_age"]
+    for section in written:
         assert [s["text"] for s in section["accepted"]] == ["Frase com fonte."]
         assert section["rejected"][0]["reasons"] == ["dose"]
-    assert result["usage"]["input_tokens"] == 2 * 100 * len(keys)  # writer + judge per section
+    assert result["usage"]["input_tokens"] == 2 * 100 * len(written)  # writer + judge per model section
+    # The tissue section comes from code, at no cost.
+    tissue = next(s for s in result["sections"] if s["key"] == "onde_age")
+    assert tissue["model"].startswith("code") and tissue["usage"] == {} and tissue["accepted"]
 
 
 def test_client_uses_the_project_key_and_the_official_api_address(monkeypatch):

@@ -10,6 +10,8 @@ What is measured and why (decision 01/12/2026):
   where no target gene is detected;
 - doses: accepted sentences with a dose (must be 0: the validation should have removed them);
 - cost: tokens and US$ per page.
+Sections written by code (the tissue section) are checked by the tissue measures too, but they are left out
+of the rejection rate, which measures the writer model.
 How often the judge is right needs the author's review of a sample (next piece), not this module.
 """
 
@@ -64,8 +66,10 @@ def tissues_mentioned(text: str) -> set[str]:
 
 def evaluate_drug(facts: dict[str, Any], sections: dict[str, Any]) -> dict[str, Any]:
     by_key = {s["key"]: s for s in sections["sections"]}
-    accepted = [s for sec in sections["sections"] for s in sec["accepted"]]
-    rejected = [r for sec in sections["sections"] for r in sec["rejected"]]
+    by_model = [sec for sec in sections["sections"] if not sec["model"].startswith("code")]
+    accepted = [s for sec in by_model for s in sec["accepted"]]
+    rejected = [r for sec in by_model for r in sec["rejected"]]
+    every_accepted = [s for sec in sections["sections"] for s in sec["accepted"]]
     reasons = Counter(reason for r in rejected for reason in r["reasons"])
 
     mechanisms = [f["id"] for f in facts["facts"] if f["kind"] == "mechanism"]
@@ -78,7 +82,7 @@ def evaluate_drug(facts: dict[str, Any], sections: dict[str, Any]) -> dict[str, 
     not_detected = sorted({t for s in tissue_sentences for t in tissues_mentioned(s["text"]) if t not in detected})
 
     usage = sections["usage"]
-    models = {sec["model"] for sec in sections["sections"]}
+    models = {sec["model"] for sec in by_model}
     price = PRICES.get(next(iter(models)), None) if len(models) == 1 else None
     cost = (usage["input_tokens"] * price[0] + usage["output_tokens"] * price[1]) / 1e6 if price else None
 
@@ -90,7 +94,7 @@ def evaluate_drug(facts: dict[str, Any], sections: dict[str, Any]) -> dict[str, 
                       "rejected_by_reason": dict(reasons)},
         "mechanism_coverage": {"mechanisms": len(mechanisms), "missing": missing_mechanisms},
         "tissue_claims": {"action_claims": action_claims, "tissues_not_detected": not_detected},
-        "doses_in_accepted": [s["text"] for s in accepted if mentions_dose(s["text"])],
+        "doses_in_accepted": [s["text"] for s in every_accepted if mentions_dose(s["text"])],
         "cost": {"models": sorted(models), "input_tokens": usage["input_tokens"],
                  "output_tokens": usage["output_tokens"], "usd": round(cost, 2) if cost is not None else None},
     }

@@ -91,16 +91,26 @@ def render(pt_name: str) -> Path:
         """The validated Portuguese sentences of one section, each with numbered links to its facts."""
         if key not in written:
             return ""
-        out = []
+        out, genes = [], []
         for sentence in written[key]["accepted"]:
             marks = "".join(
                 f'<sup><a class="ref" href="#fonte-{sources.setdefault(fid, len(sources) + 1)}">'
                 f'{sources[fid]}</a></sup>' for fid in sentence["fact_ids"])
             out.append(f"{e(sentence['text'])}{marks}")
+            genes.append({fid.split(":")[1] for fid in sentence["fact_ids"] if fid.startswith("hpa:")})
         removed = len(written[key]["rejected"])
         note = (f'<p class="small">{removed} frase{"s" if removed > 1 else ""} removida{"s" if removed > 1 else ""} '
                 f'pela validação.</p>' if removed else "")
-        paragraphs = "".join(f"<p>{' '.join(out[i:i + 3])}</p>" for i in range(0, len(out), 3))  # 3 sentences each
+        if written[key]["model"].startswith("code"):  # tissue text: the warning alone first, then one paragraph per gene
+            out[0] = out[0].replace("“Como funciona”", '<a href="#como-funciona">“Como funciona”</a>', 1)
+            groups: list[list[str]] = []
+            for n, text in enumerate(out):
+                if n <= 1 or genes[n] != genes[n - 1]:
+                    groups.append([])
+                groups[-1].append(text)
+            paragraphs = "".join(f"<p>{' '.join(g)}</p>" for g in groups)
+        else:
+            paragraphs = "".join(f"<p>{' '.join(out[i:i + 3])}</p>" for i in range(0, len(out), 3))  # 3 sentences each
         return f'<div class="prose">{paragraphs}</div>{note}'
 
     # --- Como funciona -----------------------------------------------------------------------
@@ -177,15 +187,17 @@ def render(pt_name: str) -> Path:
                   "".join(f'<option value="{e(g)}">{e(g)}</option>' for g in genes) + "</select>")
         sections.append(section("corpo", "Onde o alvo está no corpo", "Ciência", f'''
           {prose("onde_age")}
-          <p>Tecidos onde o gene do alvo é <strong>detectado</strong> (RNA de pelo menos 1 nTPM, o corte do próprio Human
-          Protein Atlas). Isso mostra onde o remédio <em>pode</em> agir, não onde ele age.</p>
+          <p>No mapa, a cor de cada tecido é proporcional ao nível de RNA do gene do alvo (nTPM): quanto mais forte,
+          mais alto o nível, em relação ao tecido de maior nível. Cinza = não detectado (menos de 1 nTPM, o corte do
+          próprio Human Protein Atlas).</p>
           <div class="controls"><div class="tabs" role="tablist" aria-label="Gene">{picker if len(genes) <= 4 else ""}</div>
             {picker if len(genes) > 4 else ""}
             <div class="tabs" role="tablist" aria-label="Corpo"><button role="tab" aria-selected="true" data-sex="female">Feminino</button>
             <button role="tab" aria-selected="false" data-sex="male">Masculino</button></div></div>
           <div class="bodymap"><div id="anatomogram" aria-label="Mapa do corpo humano"></div>
             <div class="bodyside"><p id="organ-info" class="organ-info" aria-live="polite">Toque ou passe o mouse sobre um órgão.</p>
-              <div class="legend"><span><i class="sw-on"></i>detectado</span><span><i class="sw-off"></i>não detectado</span></div>
+              <div class="legend"><span class="scale"><span id="scale-min">1</span><i class="sw-scale"></i><span id="scale-max"></span> nTPM</span>
+                <span><i class="sw-off"></i>não detectado</span></div>
               <h4 id="count"></h4><div id="chips" class="chips"></div>
               <p class="small">Fontes: {" ".join(cite(c) for c in F["tissue_consensus"][:6])}</p></div></div>'''))
     elif any(t["data"]["organism"] != "Homo sapiens" for t in F["target"]):
