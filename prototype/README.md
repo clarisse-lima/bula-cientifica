@@ -42,3 +42,14 @@ Output goes to `out/pages/<drug>/` (ignored by git).
 
 - Portuguese disease and pathway names in the evidence table and pathway list (needs a sourced translation).
 - Experimental ligand structures for the other 19 drugs.
+
+## Publish
+
+```bash
+python prototype/build_site.py        # every drug with validated text -> site/
+```
+
+`build_site.py` renders each drug that has validated Portuguese text (`out/<drug>.sections.json`), copies the
+page into `site/<drug>/`, adds a link back to the list and writes `site/index.html`, the home page that lists
+the drugs. Pages still showing the FDA label in English are left out. Commit `site/` in a pull request after
+reviewing every page; when it reaches `main`, `.github/workflows/pages.yml` publishes it to GitHub Pages.
