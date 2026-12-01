@@ -36,6 +36,8 @@ class SectionSpec:
     rules: tuple[str, ...] = ()
     # kind -> kinds that replace it: the kind is sent only when the drug has none of its replacements
     fallbacks: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    # Written by code from the facts, with no model call (e.g. the tissue section: bula.writing.tissue_text)
+    by_code: bool = False
 
 
 SECTIONS: tuple[SectionSpec, ...] = (
@@ -60,11 +62,10 @@ SECTIONS: tuple[SectionSpec, ...] = (
     ),
     SectionSpec(
         "onde_age", "Onde o alvo está no corpo",
-        ("target", "tissue_consensus"),  # the target fact links the drug to the genes in the tissue data
-        ("Detected expression shows where the drug could act, never where it acts.",
-         "Use only the detected tissues (HPA cutoff nTPM >= 1); do not rank tissues by level.",
-         "Name only tissues listed in the facts; say nothing about tissues missing from them "
-         "(a tissue that is not listed was not measured, which is not the same as not detected)."),
+        ("tissue_consensus", "tissue_expression"),
+        # Numbers and lists: written by code from the HPA facts, never by the model (decision 01/12/2026,
+        # replacing the model-written version). The rules live in bula.writing.tissue_text.
+        by_code=True,
     ),
     SectionSpec(
         "efeitos_adversos", "Efeitos adversos",

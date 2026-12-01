@@ -4,7 +4,7 @@
     python -m bula.writing.pipeline ibuprofeno   # sections -> out/ibuprofeno.sections.json
 
 Needs BULA_ANTHROPIC_API_KEY (and optionally MODEL): see make_client. Each section is written, checked
-by the deterministic rules, then by the judge; the output keeps accepted sentences, rejected ones with
+by the deterministic rules, then by the judge (the tissue section is written by code, with no model call); the output keeps accepted sentences, rejected ones with
 their reasons, warnings and usage (writer + judge).
 """
 
@@ -20,6 +20,7 @@ from bula.models import DrugFacts
 from bula.writing.briefs import build_brief
 from bula.writing.judge import judge_section
 from bula.writing.sections import SECTIONS
+from bula.writing.tissue_text import tissue_section
 from bula.writing.validate import drop_dependents, validate_draft
 from bula.writing.writer import write_section
 
@@ -52,6 +53,11 @@ def write_drug(drug: DrugFacts, client: Any, model: str | None = None,
     facts = {fact.id: fact for fact in drug.facts}
     for spec in SECTIONS:
         if only is not None and spec.key not in only:
+            continue
+        if spec.by_code:  # no model call, no cost
+            section = tissue_section(drug)
+            if section is not None:
+                sections.append(section)
             continue
         brief = build_brief(drug, spec)
         if brief is None:
