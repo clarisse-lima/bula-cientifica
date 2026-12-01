@@ -64,18 +64,20 @@ select { font: 500 13.5px var(--text); color: var(--ink); background: var(--shee
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .sw-on { background: var(--on); } .sw-off { background: var(--off); }
+.legend .scale { display: inline-flex; align-items: center; gap: 5px; }
+.legend i.sw-scale { width: 72px; margin: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--on) 15%, transparent), var(--on)); }
 .bodymap { display: grid; grid-template-columns: minmax(170px, 280px) 1fr; gap: 20px; align-items: start; }
 #anatomogram { min-height: 300px; }
 #anatomogram svg { width: 100%; height: auto; max-height: 560px; display: block; }
 #anatomogram svg [id^="UBERON_"] { cursor: default; }
-#anatomogram .on, #anatomogram .on * { fill: var(--on) !important; fill-opacity: .9 !important; stroke: var(--on) !important; cursor: pointer; }
+#anatomogram .on, #anatomogram .on * { fill: var(--on) !important; fill-opacity: var(--level, .9) !important; stroke: var(--on) !important; cursor: pointer; }
 #anatomogram .off, #anatomogram .off * { fill: var(--off) !important; fill-opacity: .9 !important; stroke: var(--body-line) !important; stroke-width: .15 !important; cursor: pointer; }
 #anatomogram .sel, #anatomogram .sel * { stroke: var(--ink) !important; stroke-width: .5 !important; }
 .bodyside { display: grid; gap: 10px; min-width: 0; }
 .organ-info { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; min-height: 44px; max-width: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .t { font-size: 12px; padding: 2px 7px; border-radius: 4px; background: var(--off); color: var(--off-fg); }
-.t.on { background: var(--on); color: var(--sheet); }
+.t.on { background: color-mix(in srgb, var(--on) calc(var(--level, 1) * 100%), var(--off)); color: var(--ink); }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -139,15 +141,22 @@ if (anat) {
   };
   function paint() {
     const g = D.body[gene];
-    anat.querySelectorAll(".on, .off, .sel").forEach(el => el.classList.remove("on", "off", "sel"));
+    // Intensity proportional to nTPM, relative to this gene's highest tissue. A floor of 0.15 keeps the
+    // lowest detected tissue (1 nTPM) visibly different from "not detected" (grey).
+    const max = Math.max(...g.detected.map(t => g.ntpm[t]), 1);
+    const level = t => (0.15 + 0.85 * g.ntpm[t] / max).toFixed(3);
+    anat.querySelectorAll(".on, .off, .sel").forEach(el => { el.classList.remove("on", "off", "sel"); el.style.removeProperty("--level"); });
     Object.entries(D.uberon).forEach(([t, ids]) => ids.forEach(id => {
       const el = anat.querySelector(`[id="${id}"]`);
       if (el && g.ntpm[t] !== undefined) el.classList.add(g.detected.includes(t) ? "on" : "off");
+      if (el && g.detected.includes(t)) el.style.setProperty("--level", level(t));
       if (el && t === selectedTissue) el.classList.add("sel");
     }));
-    const all = Object.keys(g.ntpm).sort((a, b) => (D.pt[a] || a).localeCompare(D.pt[b] || b, "pt"));
-    document.getElementById("chips").innerHTML = all.map(t =>
-      `<span class="t${g.detected.includes(t) ? " on" : ""}" title="${fmt(g.ntpm[t])} nTPM">${D.pt[t] || t}</span>`).join("");
+    document.getElementById("scale-max").textContent = fmt(max);
+    const all = Object.keys(g.ntpm).sort((a, b) => g.ntpm[b] - g.ntpm[a] || (D.pt[a] || a).localeCompare(D.pt[b] || b, "pt"));
+    document.getElementById("chips").innerHTML = all.map(t => g.detected.includes(t)
+      ? `<span class="t on" style="--level:${level(t)}">${D.pt[t] || t} ${fmt(g.ntpm[t])}</span>`
+      : `<span class="t" title="${fmt(g.ntpm[t])} nTPM">${D.pt[t] || t}</span>`).join("");
     document.getElementById("count").textContent = `${gene} detectado em ${g.detected.length} de ${all.length} tecidos`;
     if (selectedTissue) document.getElementById("organ-info").innerHTML = info(selectedTissue);
   }
