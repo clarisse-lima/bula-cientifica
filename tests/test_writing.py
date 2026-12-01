@@ -129,6 +129,7 @@ def test_writer_request_carries_rules_facts_and_structured_output(losartan_fetch
     assert "Never state a dose" in system and "Brazilian Portuguese" in system
     assert "Apply these rules silently" in system and "Paraphrase faithfully" in system
     assert "generic advice" in system and "comparison a lay reader could misread" in system
+    assert "a definition needs a source" in system
 
 
 def test_writer_refusal_gives_an_empty_draft(losartan_fetcher):

@@ -142,6 +142,8 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   reader would not recognise (ibuprofen: cardiovascular disease, vaginal inflammation)
 - **Older labels mix mechanism and pharmacokinetics** in "clinical pharmacology": it feeds both sections, and
   each keeps only its part
+- **No definition without a source** (decision 01/12/2026): lay definitions of technical terms are rejected unless
+  a fact provides them. Future source: a glossary reviewed by the author, or DeCS scope notes
 - **Half-life is not a dose** (decision 01/12/2026): half-life and time to peak may appear in the pharmacokinetics
   section; amounts, concentrations and schedules may not
 - **Leaflet sections read from the FDA label**: indications, mechanism, boxed warning, contraindications,

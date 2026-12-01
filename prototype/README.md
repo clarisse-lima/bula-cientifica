@@ -2,10 +2,13 @@
 
 A static page per drug, built from the facts that `collect` writes. It shows the visual direction of the
 final site: Portuguese interface, the target protein in 3D, the body map and every section with its source.
-It is a prototype: there is no writing step yet, so label texts stay as the FDA wrote them (English).
+When `out/<drug>.sections.json` exists (from `python -m bula.writing.pipeline <drug>`), the page shows the
+validated Portuguese text, each sentence with numbered links to the facts it cites, and keeps the FDA
+label text in a collapsed block. Without it, label texts stay as the FDA wrote them (English).
 
 ```bash
 python -m bula.collect ibuprofeno
+python -m bula.writing.pipeline ibuprofeno   # optional: Portuguese text (needs BULA_ANTHROPIC_API_KEY)
 python prototype/render_page.py ibuprofeno
 python -m http.server --directory out/pages/ibuprofeno 8000
 ```
@@ -37,5 +40,5 @@ Output goes to `out/pages/<drug>/` (ignored by git).
 
 ## Not yet
 
-- Portuguese label text (writing step) and Portuguese disease and pathway names (needs a sourced translation).
+- Portuguese disease and pathway names in the evidence table and pathway list (needs a sourced translation).
 - Experimental ligand structures for the other 19 drugs.
