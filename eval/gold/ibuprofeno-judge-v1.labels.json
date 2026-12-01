@@ -1,0 +1,125 @@
+{
+ "ibuprofeno:como_funciona:a0": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:como_funciona:a5": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:como_funciona:r0": {
+  "verdict": "partial",
+  "comment": "Relabeled 01/12/2026 under the agreed criterion (does the cited fact say it?): the role of prostaglandins in pain and inflammation is not in the fact.",
+  "original_verdict": "supported"
+ },
+ "ibuprofeno:cuidados:a0": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a16": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a17": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a19": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a2": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a23": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a6": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:cuidados:a7": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:efeitos_adversos:a10": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:efeitos_adversos:a11": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:efeitos_adversos:a3": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:efeitos_adversos:a4": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:efeitos_adversos:a7": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:efeitos_adversos:a8": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:farmacocinetica:a3": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:farmacocinetica:a6": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:farmacocinetica:a8": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:interacoes:a0": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:interacoes:a10": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:interacoes:a12": {
+  "verdict": "partial",
+  "comment": "Nao mostraram que afeta, mas ainda assim a recomendação é ter cautela"
+ },
+ "ibuprofeno:interacoes:a2": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:interacoes:a6": {
+  "verdict": "partial",
+  "original_verdict": "supported",
+  "comment": "Relabeled 01/12/2026 under the agreed criterion (does the cited fact say it?): 'substances that take part in kidney function' is not in the fact."
+ },
+ "ibuprofeno:interacoes:a9": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:onde_age:a1": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:para_que_serve:a0": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:para_que_serve:a2": {
+  "verdict": "supported",
+  "comment": ""
+ },
+ "ibuprofeno:para_que_serve:r0": {
+  "verdict": "partial",
+  "comment": "Relabeled 01/12/2026 under the agreed criterion (does the cited fact say it?): the definition of primary dysmenorrhea is not in the fact.",
+  "original_verdict": "supported"
+ }
+}

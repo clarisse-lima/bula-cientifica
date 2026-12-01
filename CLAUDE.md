@@ -111,7 +111,7 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [ ] Collect all 20 drugs; review warnings with Clarisse
 - [x] Writing step: prompt + structured output with fact citations (core) — code and offline tests; first live run needs `BULA_ANTHROPIC_API_KEY`
 - [x] Validation step: reject uncited / unsupported sentences (core) — deterministic rules + judge model
-- [ ] Eval: gold set for 20 drugs + metrics in the README (core)
+- [ ] Eval: gold set for 20 drugs + metrics in the README (core) — automatic metrics + judge-vs-author on a 30-sentence ibuprofen sample done; per-drug gold checks and more drugs next
 - [ ] Interactions: FDA CYP substrates/inhibitors table
 - [x] Page prototype (`prototype/`): 3Dmol.js viewer, EBI anatomogram body map, all sections in one page
 - [ ] Frontend: final site (decide 3Dmol.js vs Mol*), Reactome diagram
