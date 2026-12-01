@@ -124,8 +124,20 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   and placenta, while losartan acts on vessels, adrenal gland and kidney. The text must never turn this
   field into "acts in the liver". The body map uses the full consensus profile (48 tissues, nTPM), stored as a
   separate fact, with HPA's own cutoff (nTPM ≥ 1 = detected) and no custom bands (decided 30/11/2026)
-- **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations): pick the most
-  recent single-ingredient label with a mechanism section
+- **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations). Rule (01/12/2026):
+  single-ingredient prescription label for the drug's main route (`fda_route`: oral, inhalation for salbutamol),
+  current label format first, then the most recent; any route as a last resort, with a warning
+- **Main route matters**: sorting by date alone picked intravenous ibuprofen (Caldolor). Paracetamol still has
+  no oral prescription label in the US (oral acetaminophen is sold over the counter), so it falls back to the
+  intravenous one, with a warning
+- **Two label formats**: older labels have no mechanism section (all 91 oral ibuprofen labels); the mechanism is
+  read from "clinical pharmacology", and warnings + precautions are joined. In current labels lactation often
+  sits only inside section 8 ("8.2 Lactation"), so it is cut out of that section
+- **Mislabelled FDA fields** (checked 01/12/2026): for paracetamol and claritromicina, openFDA's `nursing_mothers`
+  field holds "8.3 Females and Males of Reproductive Potential", not lactation. Undecided: how to catch this
+- **Leaflet sections read from the FDA label**: indications, mechanism, boxed warning, contraindications,
+  warnings and precautions, adverse reactions, interactions, pregnancy, lactation, pediatric use, geriatric
+  use, pharmacokinetics, overdose. Never dosing. Overdose text can quote amounts: never turn them into doses
 - **Prodrugs** (clopidogrel, enalapril, prednisona, sinvastatina, omeprazol, and losartana's active metabolite):
   the active molecule ≠ what is swallowed
 - **Non-human targets** (amoxicilina, claritromicina → bacterial proteins; AlphaFold DB has them too; no human tissue map)
