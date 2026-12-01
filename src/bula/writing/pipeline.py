@@ -3,7 +3,7 @@
     python -m bula.collect ibuprofeno            # facts -> out/ibuprofeno.facts.json
     python -m bula.writing.pipeline ibuprofeno   # sections -> out/ibuprofeno.sections.json
 
-Needs ANTHROPIC_API_KEY (and optionally MODEL). Each section is written, then validated sentence by
+Needs BULA_ANTHROPIC_API_KEY (and optionally MODEL): see make_client. Each section is written, then validated sentence by
 sentence; the output keeps accepted sentences, rejected ones with their reasons, warnings and usage.
 """
 
@@ -20,6 +20,27 @@ from bula.writing.briefs import build_brief
 from bula.writing.sections import SECTIONS
 from bula.writing.validate import validate_draft
 from bula.writing.writer import write_section
+
+
+API_URL = "https://api.anthropic.com"
+KEY_VARIABLE = "BULA_ANTHROPIC_API_KEY"
+
+
+def make_client():
+    """Client for the project's own Claude API key.
+
+    In Claude Code cloud sessions ANTHROPIC_API_KEY is reserved by the session runtime (it is not passed
+    to commands) and ANTHROPIC_BASE_URL points at the session's own endpoint. So the key lives in
+    BULA_ANTHROPIC_API_KEY and the API address is set explicitly instead of read from the environment.
+    """
+    import os
+
+    import anthropic
+
+    key = os.environ.get(KEY_VARIABLE)
+    if not key:
+        raise SystemExit(f"{KEY_VARIABLE} is not set: add it to the bula-cientifica cloud environment")
+    return anthropic.Anthropic(api_key=key, base_url=API_URL)
 
 
 def write_drug(drug: DrugFacts, client: Any, model: str | None = None) -> dict[str, Any]:
@@ -49,12 +70,10 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print("usage: python -m bula.writing.pipeline <drug in Portuguese>")
         return 2
-    import anthropic
-
     name = argv[0].lower()
     facts_file = Path("out") / f"{name}.facts.json"
     drug = DrugFacts(**json.loads(facts_file.read_text(encoding="utf-8")))
-    result = write_drug(drug, anthropic.Anthropic())
+    result = write_drug(drug, make_client())
     out = Path("out") / f"{name}.sections.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 

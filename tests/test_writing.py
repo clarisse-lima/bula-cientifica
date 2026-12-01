@@ -148,3 +148,18 @@ def test_pipeline_writes_and_validates_every_section_with_facts(losartan_fetcher
         assert [s["text"] for s in section["accepted"]] == ["Frase com fonte."]
         assert section["rejected"][0]["reasons"] == ["dose"]
     assert result["usage"]["input_tokens"] == 100 * len(keys)
+
+
+def test_client_uses_the_project_key_and_the_official_api_address(monkeypatch):
+    import pytest
+
+    from bula.writing import pipeline
+
+    monkeypatch.delenv(pipeline.KEY_VARIABLE, raising=False)
+    with pytest.raises(SystemExit):
+        pipeline.make_client()
+    monkeypatch.setenv(pipeline.KEY_VARIABLE, "test-key")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://session-endpoint.invalid")
+    client = pipeline.make_client()
+    assert str(client.base_url).rstrip("/") == "https://api.anthropic.com"
+    assert client.api_key == "test-key"
