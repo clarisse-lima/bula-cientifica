@@ -123,7 +123,9 @@ def collect(drug: dict, fetcher: Fetcher, use_opentargets: bool = True) -> DrugF
     if drug.get("fda_name"):
         label_facts = safely(
             "openfda label",
-            lambda: openfda.label_sections(fetcher, drug["fda_name"], drug.get("fda_route")),
+            lambda: openfda.label_sections(
+                fetcher, drug["fda_name"], drug.get("fda_route"), drug.get("fda_product_type")
+            ),
         ) or []
         add(label_facts)
         if not label_facts:

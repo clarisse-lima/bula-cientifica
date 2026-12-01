@@ -53,7 +53,9 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   gave ibuprofen the intravenous product, whose adverse effects and interactions are not those of a tablet.
   Each drug now has a main route (oral, inhalation for salbutamol) and the label must match it. Many
   generic labels still use the older format, with no mechanism section, so I accept both formats and
-  prefer the current one. The page shows every leaflet section the label has, except dosing.
+  prefer the current one. The page shows every leaflet section the label has, except dosing. Paracetamol
+  is the exception to "prescription label": in the US the oral form is sold over the counter, so its page
+  uses the over-the-counter "Drug Facts" label, which is shorter but is the product people actually take.
 - **Injected fetcher.** One place for timeouts, retries (5xx/429) and the disk cache; tests run offline.
 - **"Tissue enhanced" is not "where the drug acts".** AGTR1 is enhanced in liver and placenta, but
   losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two. So HPA gives

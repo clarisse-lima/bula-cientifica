@@ -1,5 +1,5 @@
 {
-  "_about": "v1 drug set. pt = Brazilian name; chembl_name = ChEMBL preferred name; fda_name = name used on US labels (null = not approved in the US); fda_route = main route, used to pick the label (openFDA route value). Validate every row with scripts/check_sources.py before trusting it.",
+  "_about": "v1 drug set. pt = Brazilian name; chembl_name = ChEMBL preferred name; fda_name = name used on US labels (null = not approved in the US); fda_route = main route, used to pick the label (openFDA route value); fda_product_type = label type when not prescription (paracetamol: oral is over the counter in the US). Validate every row with scripts/check_sources.py before trusting it.",
   "drugs": [
     {"pt": "losartana", "chembl_name": "LOSARTAN", "fda_route": "ORAL", "fda_name": "losartan"},
     {"pt": "enalapril", "chembl_name": "ENALAPRIL", "fda_route": "ORAL", "fda_name": "enalapril", "notes": "prodrug: active form is enalaprilat"},
@@ -12,7 +12,7 @@
     {"pt": "varfarina", "chembl_name": "WARFARIN", "fda_route": "ORAL", "fda_name": "warfarin"},
     {"pt": "ibuprofeno", "chembl_name": "IBUPROFEN", "fda_route": "ORAL", "fda_name": "ibuprofen"},
     {"pt": "dipirona", "chembl_name": "METAMIZOLE", "fda_name": null, "notes": "not approved in the US: no FDA label"},
-    {"pt": "paracetamol", "chembl_name": "ACETAMINOPHEN", "fda_route": "ORAL", "fda_name": "acetaminophen", "notes": "3 mechanism records in ChEMBL"},
+    {"pt": "paracetamol", "chembl_name": "ACETAMINOPHEN", "fda_route": "ORAL", "fda_product_type": "HUMAN OTC DRUG", "fda_name": "acetaminophen", "notes": "3 mechanism records in ChEMBL"},
     {"pt": "amoxicilina", "chembl_name": "AMOXICILLIN", "fda_route": "ORAL", "fda_name": "amoxicillin", "notes": "bacterial targets"},
     {"pt": "claritromicina", "chembl_name": "CLARITHROMYCIN", "fda_route": "ORAL", "fda_name": "clarithromycin", "notes": "bacterial target (ribosome)"},
     {"pt": "sertralina", "chembl_name": "SERTRALINE", "fda_route": "ORAL", "fda_name": "sertraline"},

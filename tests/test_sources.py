@@ -410,3 +410,27 @@ def test_openfda_takes_lactation_from_section_8_when_it_has_no_field():
     assert lactation["label_fields"] == ["use_in_specific_populations#8.2"]
     assert lactation["text"] == ("8.2 Lactation Risk Summary It is not known whether the drug "
                                  "is excreted in human milk.")
+
+
+def test_openfda_over_the_counter_label_for_paracetamol():
+    # Real response: oral paracetamol in the US is sold over the counter ("Drug Facts" label).
+    data = load("openfda_label_acetaminophen_otc.json")
+    fetcher = FakeFetcher({openfda.API: data})
+    facts = openfda.label_sections(fetcher, "acetaminophen", "ORAL", "HUMAN OTC DRUG")
+    by_kind = {f.kind: f.data for f in facts}
+
+    assert 'openfda.product_type:"HUMAN OTC DRUG"' in fetcher.calls[0][2]["search"]
+    assert {f.data["generic_name"] for f in facts} == {"ACETAMINOPHEN"}  # the combination is skipped
+    assert {f.data["product_type"] for f in facts} == {"HUMAN OTC DRUG"}
+    for kind in ("label_purpose", "label_indications_and_usage", "label_do_not_use", "label_ask_doctor",
+                 "label_stop_use", "label_pregnancy_or_breast_feeding", "label_warnings_and_precautions"):
+        assert kind in by_kind, kind
+    assert "label_mechanism_of_action" not in by_kind  # Drug Facts labels have none: ChEMBL covers it
+    # The label has dosing directions; they are never read.
+    assert not any(field.startswith("dosage") for d in by_kind.values() for field in d["label_fields"])
+
+
+def test_openfda_defaults_to_prescription_labels():
+    fetcher = FakeFetcher({openfda.API: {"results": []}})
+    openfda.label_sections(fetcher, "losartan", "ORAL")
+    assert 'openfda.product_type:"HUMAN PRESCRIPTION DRUG"' in fetcher.calls[0][2]["search"]

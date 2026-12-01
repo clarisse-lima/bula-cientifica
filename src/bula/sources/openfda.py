@@ -2,7 +2,8 @@
 interactions, pregnancy and lactation, use in children and older adults, pharmacokinetics, overdose).
 
 There are many labels per drug (161 for losartan potassium: one per generic manufacturer).
-Selection rule: single-ingredient prescription labels for the drug's main route, preferring the
+Selection rule: single-ingredient prescription labels (or over-the-counter ones when the drug sets
+`fda_product_type`, as paracetamol does) for the drug's main route, preferring the
 current label format (it has a mechanism section), then the most recent; older-format labels are
 accepted when no current one exists (oral ibuprofen: all 91 are older format).
 Main route (decision 01/12/2026): `fda_route` in data/drugs.json, oral for most, inhalation for
@@ -40,7 +41,17 @@ SECTIONS: dict[str, tuple[str, ...]] = {
     "pharmacokinetics": ("pharmacokinetics",),
     # May quote amounts taken in overdose: the writing step must not turn them into doses.
     "overdosage": ("overdosage",),
+    # Over-the-counter "Drug Facts" labels (paracetamol, decision 01/12/2026) have their own sections.
+    # Their warnings can quote a daily maximum: never turn it into a dose either.
+    "purpose": ("purpose",),
+    "do_not_use": ("do_not_use",),
+    "ask_doctor": ("ask_doctor",),
+    "ask_doctor_or_pharmacist": ("ask_doctor_or_pharmacist",),
+    "when_using": ("when_using",),
+    "stop_use": ("stop_use",),
+    "pregnancy_or_breast_feeding": ("pregnancy_or_breast_feeding",),
 }
+PRESCRIPTION = "HUMAN PRESCRIPTION DRUG"
 
 
 _SUBSECTION_TITLES = {"8.2": "Lactation"}
@@ -83,8 +94,8 @@ def _is_single_ingredient(label: dict) -> bool:
     return bool(names) and all(" AND " not in name.upper() and "," not in name for name in names)
 
 
-def _search(fetcher: Fetcher, fda_name: str, route: str | None) -> list[dict]:
-    query = f'openfda.generic_name:"{fda_name}" AND openfda.product_type:"HUMAN PRESCRIPTION DRUG"'
+def _search(fetcher: Fetcher, fda_name: str, route: str | None, product_type: str) -> list[dict]:
+    query = f'openfda.generic_name:"{fda_name}" AND openfda.product_type:"{product_type}"'
     if route:
         query += f' AND openfda.route:"{route}"'
     data = fetcher.get_json(API, params={"search": query, "sort": "effective_time:desc", "limit": 100})
@@ -93,11 +104,14 @@ def _search(fetcher: Fetcher, fda_name: str, route: str | None) -> list[dict]:
     return sorted(labels, key=lambda label: not label.get("mechanism_of_action"))
 
 
-def label_sections(fetcher: Fetcher, fda_name: str, route: str | None = None) -> list[Fact]:
-    labels = _search(fetcher, fda_name, route) if route else []
+def label_sections(
+    fetcher: Fetcher, fda_name: str, route: str | None = None, product_type: str | None = None
+) -> list[Fact]:
+    product_type = product_type or PRESCRIPTION
+    labels = _search(fetcher, fda_name, route, product_type) if route else []
     route_matched = bool(labels) or route is None
     if not labels:
-        labels = _search(fetcher, fda_name, None)
+        labels = _search(fetcher, fda_name, None, product_type)
     if not labels:
         return []
     label = labels[0]
@@ -122,6 +136,7 @@ def label_sections(fetcher: Fetcher, fda_name: str, route: str | None = None) ->
                     "generic_name": label["openfda"]["generic_name"][0],
                     "effective_time": label.get("effective_time"),
                     "route": (label.get("openfda") or {}).get("route") or [],
+                    "product_type": product_type,
                     "wanted_route": route,
                     "route_matched": route_matched,
                 },

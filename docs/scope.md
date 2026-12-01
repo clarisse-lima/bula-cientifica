@@ -127,14 +127,16 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
 - **Many labels per drug** (161–164 for losartan, one per manufacturer, plus combinations). Rule (01/12/2026):
   single-ingredient prescription label for the drug's main route (`fda_route`: oral, inhalation for salbutamol),
   current label format first, then the most recent; any route as a last resort, with a warning
-- **Main route matters**: sorting by date alone picked intravenous ibuprofen (Caldolor). Paracetamol still has
-  no oral prescription label in the US (oral acetaminophen is sold over the counter), so it falls back to the
-  intravenous one, with a warning
+- **Main route matters**: sorting by date alone picked intravenous ibuprofen (Caldolor)
+- **Paracetamol uses the over-the-counter label** (decision 01/12/2026): in the US oral acetaminophen is sold
+  over the counter, so there is no oral prescription label. `fda_product_type: HUMAN OTC DRUG` picks the oral
+  "Drug Facts" label: purpose, uses, warnings, do not use, ask a doctor, stop use, pregnancy or breast-feeding.
+  It has no mechanism section (ChEMBL covers it). Its warnings quote a daily maximum: never turn it into a dose
 - **Two label formats**: older labels have no mechanism section (all 91 oral ibuprofen labels); the mechanism is
   read from "clinical pharmacology", and warnings + precautions are joined. In current labels lactation often
   sits only inside section 8 ("8.2 Lactation"), so it is cut out of that section
-- **Mislabelled FDA fields** (checked 01/12/2026): for paracetamol and claritromicina, openFDA's `nursing_mothers`
-  field holds "8.3 Females and Males of Reproductive Potential", not lactation. Undecided: how to catch this
+- **Mislabelled FDA fields** (checked 01/12/2026): for claritromicina (and paracetamol's IV label), openFDA's
+  `nursing_mothers` field holds "8.3 Females and Males of Reproductive Potential", not lactation. Undecided: how to catch this
 - **Leaflet sections read from the FDA label**: indications, mechanism, boxed warning, contraindications,
   warnings and precautions, adverse reactions, interactions, pregnancy, lactation, pediatric use, geriatric
   use, pharmacokinetics, overdose. Never dosing. Overdose text can quote amounts: never turn them into doses
