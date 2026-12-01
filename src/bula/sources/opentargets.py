@@ -26,7 +26,8 @@ minimum score (a score above zero only means "evidence of this type exists"):
     genetic_experimental  genetic association, genetic literature or animal model
     literature_only       only literature, shown with a note that it rests on automated text mining
     clinical_only         only clinical evidence (circular: never an explanation)
-A link with none of these (only excluded or unclassified types) gets no level (None).
+A link with none of these (only excluded or unclassified types) gets no level (None), and is not
+shown in "why it works" (decision 30/11/2026).
 """
 
 from __future__ import annotations

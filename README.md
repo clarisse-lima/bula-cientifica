@@ -73,4 +73,5 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
   way. Each link gets the strongest level it has: genetic/experimental (genetic association, genetic
   literature, animal model), literature only (always shown with a note that it rests only on automated text
   mining) or clinical only (never used as an explanation). There is no minimum score: any minimum I picked
-  would be arbitrary, so a type either has evidence or it does not.
+  would be arbitrary, so a type either has evidence or it does not. A link that fits none of the three
+  levels (only evidence types I left out or have not classified yet) does not appear in "why it works".

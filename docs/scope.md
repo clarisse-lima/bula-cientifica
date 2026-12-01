@@ -68,7 +68,8 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
   - `genetic_experimental`: genetic association, genetic literature or animal model;
   - `literature_only`: only literature; always shown with the note that it rests only on automated text mining;
   - `clinical_only`: only clinical evidence; never presented as an explanation.
-  A link with none of these (only excluded or unclassified types) gets no level. On 30/11/2026, across the
+  A link with none of these (only excluded or unclassified types) gets no level and is not shown in
+  "why it works". On 30/11/2026, across the
   20 drugs: 57 genetic/experimental, 245 literature only, 114 clinical only, 0 without a level.
 - `rna_expression` (seen in 5 links on 30/11/2026: ibuprofeno, metformina, prednisona, salbutamol) is left
   out for now: stored apart as `excluded_evidence`, it counts as neither independent nor clinical.
@@ -145,7 +146,8 @@ Visible disclaimer. The gold set is reviewed by a pharmacist (the author).
 - Circularity: no "why it works" sentence is supported only by Open Targets clinical evidence (or by the
   overall score, which includes it); a `clinical_only` link is never presented as an explanation
 - Evidence level wording: every sentence built on a `literature_only` link carries the text-mining note, and
-  no sentence presents a `literature_only` link with the strength of a `genetic_experimental` one
+  no sentence presents a `literature_only` link with the strength of a `genetic_experimental` one; no "why it works"
+  sentence cites a link without an evidence level
 - Cost and time per generated page
 All numbers in the README.
 
