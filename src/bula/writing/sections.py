@@ -16,6 +16,10 @@ GLOBAL_RULES = (
     "Never state a dose, a daily maximum, an amount per kilogram or how to take the medicine.",
     "Never give personal advice. This is educational content, not medical advice.",
     "If the facts do not support a sentence, leave the sentence out.",
+    # Added after the first live run (01/12/2026), from the author's review of the ibuprofen text:
+    "Apply these rules silently: never mention them, the facts, the aliases or how the data is organized.",
+    "Paraphrase faithfully: add no contrast, comparison or conclusion that the facts do not state.",
+    "Leave out generic advice from the label (e.g. 'weigh benefits and risks'); keep its specific warnings.",
 )
 
 
@@ -25,6 +29,8 @@ class SectionSpec:
     title_pt: str
     kinds: tuple[str, ...]  # fact kinds this section may use
     rules: tuple[str, ...] = ()
+    # kind -> kinds that replace it: the kind is sent only when the drug has none of its replacements
+    fallbacks: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 SECTIONS: tuple[SectionSpec, ...] = (
@@ -33,14 +39,19 @@ SECTIONS: tuple[SectionSpec, ...] = (
         ("mechanism", "target", "label_mechanism_of_action"),
         ("The mechanism comes from ChEMBL: say so (\"segundo o ChEMBL\").",
          "Mention every distinct mechanism in the facts and add none.",
-         "The label's mechanism text may explain the consequences of the mechanism."),
+         "The label's mechanism text may explain the consequences of the mechanism.",
+         "From the label text use only what explains how the drug works: absorption, half-life, elimination "
+         "and interactions belong to other sections."),
     ),
     SectionSpec(
         "para_que_serve", "Para que serve e por que funciona",
         ("indication", "target_disease_evidence", "label_indications_and_usage", "label_purpose"),
-        ("Approved uses come from ChEMBL indications and the label.",
+        ("Approved uses come from the label: list only the uses it states (decision 01/12/2026).",
+         "Without label facts, the uses come from ChEMBL indications: say they are listed by ChEMBL.",
+         "Mention a gene-disease link only when its disease matches one of the approved uses you listed.",
          "To explain why the drug works for a disease, only genetic_experimental links may be presented as support.",
          "A literature_only link must carry the note that it rests only on automated text mining."),
+        fallbacks=(("indication", ("label_indications_and_usage", "label_purpose")),),
     ),
     SectionSpec(
         "onde_age", "Onde o alvo está no corpo",
@@ -70,6 +81,8 @@ SECTIONS: tuple[SectionSpec, ...] = (
         "farmacocinetica", "Como o corpo absorve e elimina",
         ("label_pharmacokinetics",),
         ("Describe absorption, metabolism and elimination without any dose or concentration.",
+         "The label text may cover more than pharmacokinetics: use only the absorption, distribution, "
+         "metabolism and elimination parts.",
          "Half-life and time to peak may be stated (decision 01/12/2026): they are not doses."),
     ),
 )

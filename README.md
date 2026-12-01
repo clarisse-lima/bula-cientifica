@@ -60,6 +60,14 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   model sees short aliases (F1, F2...) instead of long fact IDs, which the code maps back; an alias that
   does not exist is caught as an invalid citation. Clinical-only evidence links are not even sent to the
   writer: they can never explain why a drug works, so the safest rule is not to offer them.
+- **Approved uses come from the label, not from ChEMBL.** ChEMBL lists 21 indications for ibuprofen,
+  including "cardiovascular disease" and "vaginal inflammation", which no Brazilian reader would recognise
+  as uses of ibuprofen. The page lists what the label says. ChEMBL indications are used only when a drug
+  has no label (dipirona), and then the text says where they come from. Evidence links appear only for a
+  use the label lists.
+- **The first live text was reviewed by a pharmacist, and the prompt learned from it.** The writer now
+  applies its rules without describing them to the reader, paraphrases without adding conclusions of its
+  own, and leaves out generic label advice ("weigh benefits and risks") while keeping specific warnings.
 - **Validation rejects sentences, not sections.** Before a sentence reaches the page, code checks it: it
   must cite at least one fact, every citation must exist and belong to that section, and it must not
   state a dose or a dosing schedule ("400 mg", "a cada 8 horas"). A failing sentence is dropped and

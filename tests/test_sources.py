@@ -374,6 +374,8 @@ def test_openfda_reads_every_leaflet_section_from_an_older_format_label():
     assert "prostaglandin" in by_kind["label_mechanism_of_action"]["text"]
     assert by_kind["label_warnings_and_precautions"]["label_fields"] == ["warnings", "precautions"]
     assert by_kind["label_lactation"]["label_fields"] == ["nursing_mothers"]
+    # No pharmacokinetics section in the older format: it is read from clinical pharmacology too.
+    assert by_kind["label_pharmacokinetics"]["label_fields"] == ["clinical_pharmacology"]
     for kind in ("label_pregnancy", "label_pediatric_use", "label_geriatric_use", "label_overdosage",
                  "label_boxed_warning", "label_adverse_reactions", "label_drug_interactions"):
         assert kind in by_kind, kind

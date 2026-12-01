@@ -124,6 +124,8 @@ def test_writer_request_carries_rules_facts_and_structured_output(losartan_fetch
     assert '"alias": "F1"' in prompt and "chembl:mechanism" not in prompt
     system = request["system"][0]["text"]
     assert "Never state a dose" in system and "Brazilian Portuguese" in system
+    assert "Apply these rules silently" in system and "Paraphrase faithfully" in system
+    assert "generic advice" in system
 
 
 def test_writer_refusal_gives_an_empty_draft(losartan_fetcher):
@@ -163,3 +165,15 @@ def test_client_uses_the_project_key_and_the_official_api_address(monkeypatch):
     client = pipeline.make_client()
     assert str(client.base_url).rstrip("/") == "https://api.anthropic.com"
     assert client.api_key == "test-key"
+
+
+def test_approved_uses_come_from_the_label_when_there_is_one(losartan_fetcher):
+    # Author's decision: list what the label says; ChEMBL indications only when there is no label.
+    drug = _losartan(losartan_fetcher)
+    kinds = {f.kind for f in build_brief(drug, SECTION["para_que_serve"]).facts}
+    assert "label_indications_and_usage" in kinds and "indication" not in kinds
+
+    no_label = DrugFacts(query="dipirona", inn="metamizole",
+                         facts=[f for f in drug.facts if not f.kind.startswith("label_")])
+    kinds = {f.kind for f in build_brief(no_label, SECTION["para_que_serve"]).facts}
+    assert "indication" in kinds
