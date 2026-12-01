@@ -17,7 +17,7 @@ Source = Literal["anvisa", "chembl", "alphafold", "reactome", "hpa", "openfda", 
 class Fact(BaseModel):
     """One sourced piece of information.
 
-    id: stable and human-readable, e.g. "chembl:mechanism:220" or "alphafold:AF-P30556-F1".
+    id: stable and human-readable, e.g. "chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST" or "alphafold:AF-P30556-F1".
         Stable IDs let us diff two runs and let the eval check citations mechanically.
     kind: what the fact is about (mechanism, indication, structure, ...), used to route
         facts to the right section of the page.

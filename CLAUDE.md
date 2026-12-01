@@ -27,7 +27,7 @@ Educational content, not medical advice: no doses, no personal recommendations.
 
 Pipeline ("compile, don't chat"):
 1. fetch (source clients, cache, retries) — **done**
-2. normalize into **facts** with stable IDs (`chembl:mechanism:220`) — **done**
+2. normalize into **facts** with stable IDs (`chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST`) — **done**
 3. write text from facts only, every sentence citing fact IDs — next
 4. validate citations / unsupported claims — next
 5. render the page (Mol* 3D viewer, body map, pathway diagram) — later
@@ -57,8 +57,9 @@ For core work:
 Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 
 ## Decisions already made (do not change without asking)
-- **ChEMBL is the single source of truth for mechanism of action in v1.** Show every ChEMBL mechanism
-  record (paracetamol has 3); never drop, merge or add mechanisms. Label the section "Mecanismo segundo o ChEMBL".
+- **ChEMBL is the single source of truth for mechanism of action in v1.** Show every distinct ChEMBL
+  mechanism (paracetamol has 3); never drop or add one. Records that differ only by salt/form (same
+  mechanism, action type and target) are merged into one fact that keeps all record IDs and references. Label the section "Mecanismo segundo o ChEMBL".
 - **Always query ChEMBL by `parent_molecule_chembl_id`.** Records can sit under a salt or another form
   (losartan → LOSARTAN POTASSIUM; dipirona → DIPYRONE, parent METAMIZOLE).
 - **Source hierarchy:** curated databases first, peer-reviewed literature second, general web never alone.

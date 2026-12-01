@@ -49,8 +49,12 @@ The same data layer (steps 1–2) is reused by **mcp-server** (portfolio project
 3. General web: never the only source of a claim.
 
 ### Decision (30/11/2026): ChEMBL is the single source of truth for mechanism of action in v1
-- The mechanism section shows exactly what ChEMBL records: every mechanism record, with its references.
-  When ChEMBL has several records (paracetamol: 3), all are shown; none is dropped or merged.
+- The mechanism section shows exactly what ChEMBL records: every distinct mechanism, with its references.
+  When ChEMBL has several mechanisms (paracetamol: 3), all are shown; none is dropped.
+- Update (01/12/2026): ChEMBL records the same mechanism once per salt or form (clopidogrel: 4 records,
+  amlodipine: 3, ibuprofen: 3). Records with the same mechanism, action type and target are merged into one
+  fact, which keeps every record ID, every form and the union of the references. Different mechanisms are
+  never merged.
 - Why: one source = consistent, reproducible pages, and an automatic eval (target correctness vs ChEMBL).
 - Trade-off: ChEMBL can lag behind the literature (e.g. dipirona: only COX recorded, while papers discuss
   other pathways). Mitigation: the section is labelled "Mecanismo segundo o ChEMBL", with a link to the record.
@@ -112,6 +116,8 @@ varfarina × ibuprofeno, fluoxetina × other CYP2D6 drugs.
   Always resolve the parent and query by `parent_molecule_chembl_id`
 - **Multiple mechanism records** (checked 30/11/2026): paracetamol has 3 in ChEMBL
   (COX inhibition, FAAH, TRPV1 via the metabolite AM404). Show all three
+- **Same mechanism once per salt** (checked 01/12/2026): 6 of the 20 drugs repeat one mechanism per salt or
+  form (anlodipino, clopidogrel, ibuprofeno, omeprazol, varfarina, salbutamol). Merged into one fact
 - **Reference quality inside curated data**: some ChEMBL mechanism references are Wikipedia →
   show PubMed references first and label the rest
 - **"Tissue enhanced" ≠ "where the drug acts"** (checked 30/11/2026): HPA marks AGTR1 as enhanced in liver

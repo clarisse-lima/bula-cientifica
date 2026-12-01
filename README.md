@@ -13,7 +13,7 @@ fetch  ->  normalize into facts  ->  write text from facts only  ->  validate ci
 (done)          (done)                    (next)                       (next)              (next)
 ```
 
-Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:220`) and a link.
+Every piece of information becomes a **fact** with a stable ID (`chembl:mechanism:CHEMBL191:CHEMBL227:ANTAGONIST`) and a link.
 The writing step may only use facts, and every sentence must cite them.
 
 | What | Source |
@@ -42,6 +42,10 @@ python -m bula.collect losartana        # collect facts -> out/losartana.facts.j
 - **Compile, don't chat.** Pages are generated in batch and reviewed, not answered live.
 - **ChEMBL is the single source of truth for mechanism of action (v1).** Consistent pages and an
   automatic eval. Trade-off: ChEMBL can lag behind the literature; the section says "according to ChEMBL".
+- **One mechanism per mechanism, not per salt.** ChEMBL records the same mechanism once for each salt or
+  form, so the clopidogrel page would say "P2Y12 antagonist" four times. Records with the same mechanism,
+  action type and target become one fact that keeps all the record IDs and references. Mechanisms that
+  are really different stay apart: paracetamol still shows three.
 - **Always query ChEMBL by parent molecule.** Mechanisms can be recorded under a salt or another form
   (losartan → losartan potassium; dipirona → dipyrone, parent metamizole).
 - **A failing source becomes a warning, not a crash.** A page with a known gap is still useful.
