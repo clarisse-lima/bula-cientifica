@@ -1,0 +1,57 @@
+"""Build the input of one section: its facts, under short aliases (F1, F2, ...).
+
+The model sees aliases instead of long fact IDs (e.g. opentargets:ENSG00000144891:MONDO_0005044:EFO_0000537):
+fewer tokens, fewer copying mistakes, and an alias that is not in the map is an invalid citation by
+construction. `alias_to_id` turns the model's citations back into real fact IDs.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+
+from bula.models import DrugFacts, Fact
+from bula.writing.sections import SectionSpec
+
+# Fields the model needs, per kind; everything else (scores, raw ids) stays out of the prompt.
+KEEP = {
+    "target_disease_evidence": ("gene", "chembl_indication", "disease", "evidence_level", "evidence_level_note"),
+    "tissue_consensus": ("gene", "detected_tissues", "hpa_detection_cutoff_ntpm", "note"),
+    "target": ("chembl_id", "name", "target_type", "organism", "gene_symbols"),
+    "mechanism": ("mechanism_of_action", "action_type", "target_chembl_id", "comments"),
+    "indication": ("term", "mesh_heading"),
+}
+
+
+@dataclass
+class Brief:
+    section: SectionSpec
+    facts: list[Fact]
+    alias_to_id: dict[str, str] = field(default_factory=dict)
+
+    def prompt_facts(self) -> str:
+        """One JSON object per line: alias, kind, source and the fields the model needs."""
+        lines = []
+        id_to_alias = {fact_id: alias for alias, fact_id in self.alias_to_id.items()}
+        for fact in self.facts:
+            data = fact.data
+            if fact.kind in KEEP:
+                data = {key: data[key] for key in KEEP[fact.kind] if data.get(key) not in (None, [], "")}
+            elif fact.kind.startswith("label_"):
+                data = {"section": data["section"], "text": data["text"]}
+            lines.append(json.dumps({"alias": id_to_alias[fact.id], "kind": fact.kind, "source": fact.source,
+                                     **data}, ensure_ascii=False))
+        return "\n".join(lines)
+
+
+def _usable(fact: Fact) -> bool:
+    # Links without an evidence level never appear in "why it works" (decision 30/11/2026).
+    return not (fact.kind == "target_disease_evidence" and fact.data.get("evidence_level") is None)
+
+
+def build_brief(drug: DrugFacts, section: SectionSpec) -> Brief | None:
+    """The facts one section may use, in collection order. None when the section has nothing to say."""
+    facts = [fact for fact in drug.facts if fact.kind in section.kinds and _usable(fact)]
+    if not facts:
+        return None
+    return Brief(section, facts, {f"F{n}": fact.id for n, fact in enumerate(facts, start=1)})
