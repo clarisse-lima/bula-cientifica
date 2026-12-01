@@ -116,5 +116,6 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
 - [x] Page prototype (`prototype/`): 3Dmol.js viewer, EBI anatomogram body map, all sections in one page
 - [ ] Frontend: final site (decide 3Dmol.js vs Mol*), Reactome diagram
 - [ ] Portuguese disease and pathway names from a sourced translation (DeCS/BIREME?)
+- [ ] Sourced lay definitions of technical terms (author-reviewed glossary or DeCS scope notes)
 - [ ] Deploy with a live link
 - [ ] README complete: demo GIF, architecture diagram, technical decisions, eval results, limitations

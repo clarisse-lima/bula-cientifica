@@ -78,6 +78,11 @@ python -m http.server --directory out/pages/losartana 8000   # open http://local
   judge gives no verdict, the sentence is dropped. On ibuprofen it caught a sentence that added "prostaglandins
   take part in kidney function", which the label does not say. Each cited fact is shown once per section:
   repeating long label texts for every sentence cost ten times more for the same verdicts.
+- **No definition without a source.** On ibuprofen the judge rejected two helpful lay explanations
+  ("primary dysmenorrhea, that is, menstrual cramps with no other disease behind them"; "prostaglandins
+  take part in pain and inflammation"). Both are true, but nothing in the project's sources says them, and
+  the rule is that every claim on the page has a source. So the writer is told not to define terms beyond
+  what the facts say. Definitions will come from a source of their own: a glossary I review, or DeCS.
 - **Validation rejects sentences, not sections.** Before a sentence reaches the page, code checks it: it
   must cite at least one fact, every citation must exist and belong to that section, and it must not
   state a dose or a dosing schedule ("400 mg", "a cada 8 horas"). A failing sentence is dropped and
