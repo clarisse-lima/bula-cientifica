@@ -96,6 +96,24 @@ def evaluate_drug(facts: dict[str, Any], sections: dict[str, Any]) -> dict[str, 
     }
 
 
+def judge_agreement(sample: dict[str, Any], labels: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Compare the judge with the author on a reviewed sample (eval/samples + eval/gold).
+
+    Only "supported" reaches the page, so verdicts are compared as supported / not supported:
+    - judge_missed: the judge let through a sentence the author says is not supported (the dangerous error);
+    - judge_too_strict: the judge removed a sentence the author says is supported (lost text, not wrong text).
+    """
+    rows = [(item, labels[item["id"]]) for item in sample["items"] if item["id"] in labels]
+    missed = [item["text"] for item, label in rows
+              if item["judge"]["verdict"] == "supported" and label["verdict"] != "supported"]
+    strict = [item["text"] for item, label in rows
+              if item["judge"]["verdict"] != "supported" and label["verdict"] == "supported"]
+    reviewed = len(rows)
+    return {"drug": sample["drug"], "sample_size": len(sample["items"]), "reviewed": reviewed,
+            "agreement": round((reviewed - len(missed) - len(strict)) / reviewed, 3) if reviewed else None,
+            "judge_missed": missed, "judge_too_strict": strict}
+
+
 def markdown(results: list[dict[str, Any]]) -> str:
     lines = ["| Drug | Sentences | Rejected | By reason | Mechanisms cited | Tissue problems | Doses | US$ |",
              "|-|-|-|-|-|-|-|-|"]
@@ -119,6 +137,16 @@ def main(argv: list[str]) -> int:
     (out / "eval").mkdir(exist_ok=True)
     (out / "eval" / "automatic.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print(markdown(results))
+    for sample_file in sorted((ROOT / "eval" / "samples").glob("*.json")):
+        labels_file = ROOT / "eval" / "gold" / sample_file.name.replace(".json", ".labels.json")
+        if labels_file.exists():
+            sample = json.loads(sample_file.read_text(encoding="utf-8"))
+            agreement = judge_agreement(sample, json.loads(labels_file.read_text(encoding="utf-8")))
+            print(f"\njudge vs author ({sample_file.stem}): {agreement['reviewed']}/{agreement['sample_size']} reviewed, "
+                  f"agreement {agreement['agreement']:.0%}, missed {len(agreement['judge_missed'])}, "
+                  f"too strict {len(agreement['judge_too_strict'])}")
+            for text in agreement["judge_missed"]:
+                print(f"! judge missed: {text}")
     for r in results:
         for label, items in (("mechanism not cited", r["mechanism_coverage"]["missing"]),
                              ("action claim", r["tissue_claims"]["action_claims"]),

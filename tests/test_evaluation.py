@@ -53,3 +53,22 @@ def test_tissue_names_match_portuguese_plurals():
     assert tissues_mentioned("nos rins, nos pulmões e nas glândulas salivares") == {"kidney", "lung", "salivary gland"}
     assert tissues_mentioned("na medula óssea e na medula espinhal") == {"bone marrow", "spinal cord"}
     assert tissues_mentioned("nas amígdalas palatinas e no colo do útero") == {"tonsil", "cervix"}
+
+
+def test_judge_agreement_counts_both_kinds_of_error():
+    from bula.evaluation import judge_agreement
+
+    sample = {"drug": "x", "items": [
+        {"id": "a", "text": "ok", "judge": {"verdict": "supported"}},
+        {"id": "b", "text": "invented", "judge": {"verdict": "supported"}},
+        {"id": "c", "text": "fine but removed", "judge": {"verdict": "partial"}},
+        {"id": "d", "text": "rightly removed", "judge": {"verdict": "unsupported"}},
+        {"id": "e", "text": "not reviewed yet", "judge": {"verdict": "supported"}},
+    ]}
+    labels = {"a": {"verdict": "supported"}, "b": {"verdict": "partial"},
+              "c": {"verdict": "supported"}, "d": {"verdict": "unsupported"}}
+    result = judge_agreement(sample, labels)
+    assert result["reviewed"] == 4 and result["sample_size"] == 5
+    assert result["agreement"] == 0.5
+    assert result["judge_missed"] == ["invented"]
+    assert result["judge_too_strict"] == ["fine but removed"]
