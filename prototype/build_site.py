@@ -28,11 +28,34 @@ from render_page import render  # noqa: E402
 OUT = ROOT / "out"
 SITE = ROOT / "site"
 REPO_URL = "https://github.com/clarisse-lima/bula-cientifica"
+SITE_URL = "https://clarisse-lima.github.io/bula-cientifica/"
+OG_IMAGE = HERE / "og.png"  # 1200x628 preview shown when a link is shared (LinkedIn, WhatsApp, e-mail)
+SITE_DESCRIPTION = "Como cada medicamento funciona, da molécula ao corpo. Cada frase traz a fonte que a sustenta."
 HOME_LINK = (
     '<a href="../" style="display:inline-block;margin:12px 16px 0;font:500 14px/1.4 Inter,system-ui,sans-serif;'
     'color:inherit;opacity:.75;text-decoration:none">&larr; Todos os medicamentos</a>'
 )
 e = html.escape
+
+
+def social_tags(title: str, url: str) -> str:
+    """Open Graph tags: link previews need an absolute image URL, so they point at the live site."""
+    return (f'<meta name="description" content="{e(SITE_DESCRIPTION)}">\n'
+            f'<meta property="og:type" content="website">\n'
+            f'<meta property="og:title" content="{e(title)}">\n'
+            f'<meta property="og:description" content="{e(SITE_DESCRIPTION)}">\n'
+            f'<meta property="og:url" content="{e(url)}">\n'
+            f'<meta property="og:image" content="{SITE_URL}og.png">\n'
+            f'<meta property="og:image:width" content="1200">\n'
+            f'<meta property="og:image:height" content="628">\n'
+            f'<meta name="twitter:card" content="summary_large_image">\n')
+
+
+def add_social_tags(page: str, title: str, url: str) -> str:
+    """Insert the tags right after </title>, once."""
+    if 'property="og:image"' in page:
+        return page
+    return page.replace("</title>\n", "</title>\n" + social_tags(title, url), 1)
 
 
 def written_drugs() -> list[str]:
@@ -56,6 +79,7 @@ def copy_page(drug: str) -> dict:
     shutil.copytree(OUT / "pages" / drug, target)
     index = target / "index.html"
     page = index.read_text(encoding="utf-8")
+    page = add_social_tags(page, f"{drug.capitalize()} · Bula científica", f"{SITE_URL}{drug}/")
     index.write_text(page.replace("<body>", "<body>" + HOME_LINK, 1), encoding="utf-8")
     facts = json.loads((OUT / f"{drug}.facts.json").read_text(encoding="utf-8"))
     written = (OUT / f"{drug}.sections.json").exists()
@@ -77,7 +101,7 @@ def home_page(entries: list[dict]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bula científica</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Inter:wght@400;500;600&display=swap">
+{social_tags("Bula científica", SITE_URL)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root {{ --paper: #f6f8f9; --sheet: #ffffff; --ink: #172026; --muted: #56636c; --rule: #dde3e6;
   --accent: #1d5c63; --accent-soft: #e1eff0; --note: #fff5d8; --note-ink: #6b5310; color-scheme: light dark; }}
@@ -124,6 +148,7 @@ def main(argv: list[str]) -> int:
     SITE.mkdir(exist_ok=True)
     entries = [copy_page(drug) for drug in drugs]
     (SITE / "index.html").write_text(home_page(entries), encoding="utf-8")
+    shutil.copyfile(OG_IMAGE, SITE / "og.png")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
     print(f"site/ ready with {len(entries)} drug(s): {', '.join(drugs)}")
     return 0
