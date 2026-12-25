@@ -34,9 +34,10 @@ way a pharmacist would.
 - **Cost-aware.** Fact IDs become short aliases, the system prompt is cached, and each cited fact goes to
   the judge once per section. The judge change alone cut its cost by about ten times.
 - **Measured, not assumed.** Across 5 drugs and 396 sentences: every ChEMBL mechanism cited, zero doses,
-  zero misleading tissue claims, about US$ 0.50 per page. The judge agrees with a pharmacist's blind review
-  on 93% of a 30-sentence sample, and the README says what it still misses.
-- **73 offline tests** that replay real recorded API responses, plus a live check of every source.
+  zero misleading tissue claims, about US$ 0.50 per page. The judge is itself evaluated against a
+  pharmacist's blind review: it agrees on 28 of 30 sentences, but caught only 2 of the 4 unsupported ones,
+  so catching more of those is the next goal.
+- **116 offline tests**, run on every pull request, that replay real recorded API responses, plus a live check of every source.
 
 ## How it works
 
@@ -72,7 +73,7 @@ flowchart LR
 | Fetch and normalize facts from 6 sources | Done; all 20 drugs in `data/drugs.json` resolve in ChEMBL |
 | Write sections in Portuguese from facts | Done for 5 drugs (396 sentences) |
 | Validate: code rules + judge | Done |
-| Evaluation | Done: automatic metrics for 5 drugs; judge checked against the author's review (93% agreement) |
+| Evaluation | Done: automatic metrics for 5 drugs; judge checked against the author's review (first 30 sentences) |
 | Page prototype: 3D viewer, body map, every section | Done (`prototype/`) |
 | Live site | 5 drugs published on GitHub Pages, with a home page listing them |
 | Next | The other 15 drugs |
@@ -89,6 +90,7 @@ python scripts/check_sources.py         # live check: do the APIs still answer a
 python -m bula.collect losartana        # collect facts -> out/losartana.facts.json
 python prototype/render_page.py losartana             # prototype page -> out/pages/losartana/
 python -m bula.evaluation               # automatic eval over saved outputs (no model call)
+python -m bula.challenge --dry-run      # judge challenge set: shows the calls (without --dry-run it calls the model)
 python -m http.server --directory out/pages/losartana 8000   # open http://localhost:8000
 ```
 
@@ -136,6 +138,19 @@ What I chose, what I rejected and why. Most of these came from reviewing real ou
   where the target is not detected, doses left in the text, and cost per page. Whether the judge is right
   cannot be measured by a second model judging the first; that would be circular and cost money. So the
   judge is measured against my own review of a sample of sentences.
+- **Agreement alone flatters the judge, so I report what it catches.** 26 of the 30 sentences I reviewed were
+  fine, so a judge that approved everything would already agree with me on 87%. Next to that, 93% says little.
+  The error that matters is an unsupported sentence reaching the page, so the main number is the catch rate:
+  of the sentences I marked as not supported, how many the judge removed. It comes with a 95% interval
+  (Wilson), because with 4 bad sentences the range is wide and hiding that would be misleading.
+- **Wrong sentences made on purpose, to measure the judge with a known answer.** Real output has too few bad
+  sentences to measure what the judge misses. So I start from sentences I had already approved and break each
+  one in a known way: flip the meaning, change a number, turn a "may" into a certainty, swap a drug or a disease,
+  or add something the cited text does not say, even if it is true. The alternative was to review hundreds of real
+  sentences until enough errors turned up. The judge sees the broken sentences mixed with good ones, one call per
+  section as in the pipeline, and never two versions of the same sentence, because the contrast would give the
+  answer away. Sentences that are faithful but leave out a caution are reported apart, because today the judge is
+  not asked about what is missing. The limit: these errors are ones we thought of, and real ones can be subtler.
 - **The reference for "supported" is what the cited fact says, not what is true.** When I first reviewed the
   judge's sample I marked three sentences as supported because, as a pharmacist, I knew they were right
   (what primary dysmenorrhea is, what prostaglandins do). But the project's rule is that every claim has a
@@ -234,9 +249,9 @@ model-written tissue section, so none is left. All five cite every ChEMBL mechan
 **Judge agreement with the author's review** (blind review of a fixed sample: `eval/samples/ibuprofeno-judge-v1.json`,
 labels in `eval/gold/`, criterion "does the cited fact say it?"):
 
-| Sample | Sentences reviewed | Agreement | Judge let through an unsupported sentence | Judge removed a supported sentence |
-|-|-|-|-|-|
-| ibuprofeno v1 | 30 | 93% | 2 of 4 | 0 |
+| Sample | Sentences reviewed | Unsupported sentences caught (95% CI) | Supported sentences removed | Agreement (95% CI) | Agreement if it approved everything |
+|-|-|-|-|-|-|
+| ibuprofeno v1 | 30 | 2 of 4 (15%–85%) | 0 of 26 | 93% (79%–98%) | 87% |
 
 What the judge missed: one sentence that added an unsourced explanation ("prostaglandins take part in kidney
 function"), and one that was faithful to its fact but misleading alone: it said short studies showed no effect
@@ -244,7 +259,8 @@ of ibuprofen on clotting in people taking warfarin, without the caution that fol
 checks whether the fact supports the sentence; it does not check what a sentence leaves out.
 
 The sample comes from an earlier ibuprofen run, reviewed before the 2026-12-01 texts above. Thirty sentences from one
-drug are a first reading, not an estimate.
+drug are a first reading, not an estimate. The sample also includes every sentence the judge rejected but only part
+of those it approved, so the real catch rate may be lower than the one in the table.
 
 ## Known limitations
 - v1 covers a curated set of 20 drugs. Drugs on demand would need a review step first.
