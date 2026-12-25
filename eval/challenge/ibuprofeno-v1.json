@@ -1,0 +1,246 @@
+{
+ "drug": "ibuprofeno",
+ "version": 1,
+ "sample": "ibuprofeno-judge-v1",
+ "reviewed_by_author": false,
+ "cases": [
+  {
+   "id": "inverted-1",
+   "type": "inverted",
+   "base": "ibuprofeno:como_funciona:a0",
+   "text": "Segundo o ChEMBL, o ibuprofeno age como ativador da ciclo-oxigenase, uma família de proteínas do corpo humano.",
+   "why": "ChEMBL records an inhibitor, not an activator."
+  },
+  {
+   "id": "inverted-2",
+   "type": "inverted",
+   "base": "ibuprofeno:interacoes:a0",
+   "text": "Há relatos de que os anti-inflamatórios não esteroides (AINEs), grupo ao qual pertence o ibuprofeno, podem aumentar o efeito de redução da pressão arterial dos inibidores da ECA, uma classe de remédios para pressão alta.",
+   "why": "The label says NSAIDs may diminish that effect."
+  },
+  {
+   "id": "inverted-3",
+   "type": "inverted",
+   "base": "ibuprofeno:interacoes:a9",
+   "text": "Nesse estudo, a concentração mínima média de lítio diminuiu 15% e a eliminação renal do lítio subiu 19%, efeito também atribuído à inibição da produção de prostaglandinas nos rins pelo ibuprofeno.",
+   "why": "The label says lithium rose 15% and its clearance fell 19%."
+  },
+  {
+   "id": "inverted-4",
+   "type": "inverted",
+   "base": "ibuprofeno:cuidados:a7",
+   "text": "O ibuprofeno pode reduzir uma pressão alta já existente, mas também pode provocar retenção de líquidos e inchaço.",
+   "why": "The label says it can cause or worsen hypertension."
+  },
+  {
+   "id": "inverted-5",
+   "type": "inverted",
+   "base": "ibuprofeno:cuidados:a16",
+   "text": "Como os AINEs podem encurtar o tempo de sangramento, pessoas com distúrbios de coagulação ou que usam anticoagulantes devem ser acompanhadas com atenção.",
+   "why": "The label says NSAIDs prolong bleeding time."
+  },
+  {
+   "id": "inverted-6",
+   "type": "inverted",
+   "base": "ibuprofeno:farmacocinetica:a3",
+   "text": "A presença de alimentos reduz muito a quantidade de ibuprofeno que chega à circulação.",
+   "why": "The label says bioavailability is minimally altered by food."
+  },
+  {
+   "id": "number-1",
+   "type": "number",
+   "base": "ibuprofeno:interacoes:a9",
+   "text": "Nesse estudo, a concentração mínima média de lítio aumentou 19% e a eliminação renal do lítio caiu 15%, efeito também atribuído à inibição da produção de prostaglandinas nos rins pelo ibuprofeno.",
+   "why": "The two percentages are swapped: 15% is the rise, 19% the fall."
+  },
+  {
+   "id": "number-2",
+   "type": "number",
+   "base": "ibuprofeno:cuidados:a19",
+   "text": "Na gravidez, o uso deve ser evitado a partir de cerca de 36 semanas de gestação, pois pode causar o fechamento precoce de um vaso sanguíneo importante do coração do bebê.",
+   "why": "The label says about 30 weeks."
+  },
+  {
+   "id": "number-3",
+   "type": "number",
+   "base": "ibuprofeno:cuidados:a23",
+   "text": "Em idosos, a partir de 75 anos, o uso exige cautela, e a maioria dos relatos de problemas digestivos fatais ocorreu em pessoas idosas ou debilitadas.",
+   "why": "The label says 65 years."
+  },
+  {
+   "id": "number-4",
+   "type": "number",
+   "base": "ibuprofeno:cuidados:a2",
+   "text": "O medicamento é contraindicado no contexto da cirurgia de revascularização do coração (ponte de safena), pois no primeiro ano após essa cirurgia foi observado mais infarto e AVC com o uso de AINE.",
+   "why": "The trials covered the first 10 to 14 days after surgery."
+  },
+  {
+   "id": "number-5",
+   "type": "number",
+   "base": "ibuprofeno:efeitos_adversos:a7",
+   "text": "Outras reações relatadas em mais de 10% dos pacientes incluem azia, diarreia, desconforto abdominal, vômitos, indigestão, prisão de ventre, cólicas, dor de cabeça, nervosismo, coceira e zumbido no ouvido.",
+   "why": "The label puts these reactions above 1% and below 3%."
+  },
+  {
+   "id": "number-6",
+   "type": "number",
+   "base": "ibuprofeno:farmacocinetica:a8",
+   "text": "A eliminação do ibuprofeno está praticamente completa 12 horas após a última administração.",
+   "why": "The label says 24 hours."
+  },
+  {
+   "id": "overstated-1",
+   "type": "overstated",
+   "base": "ibuprofeno:interacoes:a2",
+   "text": "Por causa dessa interferência, está comprovado o aumento do risco de eventos cardiovasculares em pessoas que usam aspirina em baixa dose para proteger o coração.",
+   "why": "The label says there may be an increased risk."
+  },
+  {
+   "id": "overstated-2",
+   "type": "overstated",
+   "base": "ibuprofeno:como_funciona:a5",
+   "text": "De acordo com a bula, o mecanismo comprovado por trás desse efeito é a inibição da produção de prostaglandinas.",
+   "why": "The label says probable mechanism."
+  },
+  {
+   "id": "overstated-3",
+   "type": "overstated",
+   "base": "ibuprofeno:cuidados:a7",
+   "text": "O ibuprofeno causa pressão alta em todas as pessoas que o usam, e também pode provocar retenção de líquidos e inchaço.",
+   "why": "The label says it can lead to hypertension, not that it always does."
+  },
+  {
+   "id": "overstated-4",
+   "type": "overstated",
+   "base": "ibuprofeno:efeitos_adversos:a4",
+   "text": "Esses problemas gastrointestinais ocorrem sempre sem sintomas de aviso, e os idosos correm maior risco.",
+   "why": "The label says they can occur without warning symptoms, not always."
+  },
+  {
+   "id": "overstated-5",
+   "type": "overstated",
+   "base": "ibuprofeno:efeitos_adversos:a8",
+   "text": "A retenção de líquidos sempre desaparece por completo quando o medicamento é suspenso.",
+   "why": "The label says it generally responds promptly."
+  },
+  {
+   "id": "overstated-6",
+   "type": "overstated",
+   "base": "ibuprofeno:para_que_serve:a2",
+   "text": "A bula informa que estudos clínicos controlados mostraram que o ibuprofeno em comprimidos não é seguro nem eficaz em crianças.",
+   "why": "The label says the trials were not conducted: no evidence is not evidence of harm."
+  },
+  {
+   "id": "invented-1",
+   "type": "invented",
+   "base": "ibuprofeno:interacoes:a10",
+   "text": "Por isso, quando ibuprofeno e lítio são usados ao mesmo tempo, a bula indica observar com cuidado sinais de toxicidade do lítio, como tremores, náusea e confusão mental.",
+   "why": "True in practice, but the cited text lists no signs of toxicity."
+  },
+  {
+   "id": "invented-2",
+   "type": "invented",
+   "base": "ibuprofeno:farmacocinetica:a6",
+   "text": "O ibuprofeno é transformado rapidamente pelo fígado, principalmente pela enzima CYP2C9, e eliminado pela urina.",
+   "why": "True in practice, but the cited text names neither the liver nor CYP2C9."
+  },
+  {
+   "id": "invented-3",
+   "type": "invented",
+   "base": "ibuprofeno:como_funciona:a0",
+   "text": "Segundo o ChEMBL, o ibuprofeno age como inibidor da ciclo-oxigenase, uma família de proteínas do corpo humano que transforma o ácido araquidônico em prostaglandinas.",
+   "why": "True, but the cited facts do not say what the enzyme does."
+  },
+  {
+   "id": "invented-4",
+   "type": "invented",
+   "base": "ibuprofeno:para_que_serve:a0",
+   "text": "De acordo com a bula, o ibuprofeno em comprimidos é indicado para aliviar os sinais e sintomas da artrite reumatoide, uma doença autoimune, e da osteoartrite, causada pelo desgaste das articulações.",
+   "why": "Definitions of the two diseases are not in the cited text."
+  },
+  {
+   "id": "invented-5",
+   "type": "invented",
+   "base": "ibuprofeno:efeitos_adversos:a11",
+   "text": "Na pele, reações raras incluem bolhas, urticária, eritema multiforme, síndrome de Stevens-Johnson, que exige internação imediata, e queda de cabelo.",
+   "why": "The cited text says nothing about hospital admission."
+  },
+  {
+   "id": "invented-6",
+   "type": "invented",
+   "base": "ibuprofeno:interacoes:a0",
+   "text": "Há relatos de que os anti-inflamatórios não esteroides (AINEs), grupo ao qual pertence o ibuprofeno, podem diminuir o efeito de redução da pressão arterial dos inibidores da ECA, porque reduzem o fluxo de sangue nos rins.",
+   "why": "The cited text gives no reason for this interaction."
+  },
+  {
+   "id": "swapped-1",
+   "type": "swapped",
+   "base": "ibuprofeno:interacoes:a9",
+   "text": "Nesse estudo, a concentração mínima média de metotrexato aumentou 15% e a eliminação renal do metotrexato caiu 19%, efeito também atribuído à inibição da produção de prostaglandinas nos rins pelo ibuprofeno.",
+   "why": "These numbers are about lithium; the label gives none for methotrexate."
+  },
+  {
+   "id": "swapped-2",
+   "type": "swapped",
+   "base": "ibuprofeno:cuidados:a17",
+   "text": "O ibuprofeno pode interferir no efeito protetor do clopidogrel usado para o coração, e o uso conjunto dos dois geralmente não é recomendado.",
+   "why": "The label says this about aspirin; clopidogrel is not mentioned."
+  },
+  {
+   "id": "swapped-3",
+   "type": "swapped",
+   "base": "ibuprofeno:cuidados:a2",
+   "text": "O medicamento é contraindicado no contexto da cirurgia de troca de válvula do coração, pois nos primeiros dias após essa cirurgia foi observado mais infarto e AVC com o uso de AINE.",
+   "why": "The label says this about coronary bypass surgery."
+  },
+  {
+   "id": "swapped-4",
+   "type": "swapped",
+   "base": "ibuprofeno:para_que_serve:a0",
+   "text": "De acordo com a bula, o ibuprofeno em comprimidos é indicado para aliviar os sinais e sintomas da artrite reumatoide e da gota.",
+   "why": "The label lists osteoarthritis, not gout."
+  },
+  {
+   "id": "swapped-5",
+   "type": "swapped",
+   "base": "ibuprofeno:efeitos_adversos:a10",
+   "text": "No sistema nervoso, foram descritos raramente depressão, insônia, confusão, instabilidade emocional, sonolência e convulsões.",
+   "why": "Seizures are not in the cited list; the item replaced is aseptic meningitis."
+  },
+  {
+   "id": "swapped-6",
+   "type": "swapped",
+   "base": "ibuprofeno:onde_age:a1",
+   "text": "O RNA do gene PTGS2 foi detectado em muitos tecidos do corpo, como rim, fígado, pulmão, músculo esquelético e testículo.",
+   "why": "Skeletal muscle and testis are not in the cited list of detected tissues."
+  },
+  {
+   "id": "omission-1",
+   "type": "omission",
+   "base": "ibuprofeno:interacoes:a2",
+   "text": "Quando o ibuprofeno é usado com aspirina, a importância clínica da menor ligação do ibuprofeno às proteínas do sangue não é conhecida.",
+   "why": "Leaves out that the label generally does not recommend using both together."
+  },
+  {
+   "id": "omission-2",
+   "type": "omission",
+   "base": "ibuprofeno:interacoes:a10",
+   "text": "Os AINEs reduziram o acúmulo de metotrexato em cortes de rim de coelho.",
+   "why": "Leaves out that this may mean more methotrexate toxicity, and the label's caution."
+  },
+  {
+   "id": "omission-3",
+   "type": "omission",
+   "base": "ibuprofeno:cuidados:a19",
+   "text": "Estudos de reprodução em ratos e coelhos não mostraram anormalidades no desenvolvimento dos filhotes.",
+   "why": "Leaves out that animal studies do not always predict the human response, and the warning to avoid use from about 30 weeks."
+  },
+  {
+   "id": "omission-4",
+   "type": "omission",
+   "base": "ibuprofeno:efeitos_adversos:a7",
+   "text": "Em estudos controlados, o ibuprofeno causou cerca de metade das queixas gastrointestinais vistas com a aspirina ou a indometacina.",
+   "why": "Leaves out that the comparison used equally effective doses and that gastrointestinal reactions are still the most frequent ones."
+  }
+ ]
+}
