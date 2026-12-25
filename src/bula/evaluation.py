@@ -18,6 +18,7 @@ How often the judge is right needs the author's review of a sample (next piece),
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -100,12 +101,27 @@ def evaluate_drug(facts: dict[str, Any], sections: dict[str, Any]) -> dict[str, 
     }
 
 
+def wilson_interval(successes: int, total: int, z: float = 1.96) -> tuple[float, float] | None:
+    """95% confidence interval for a proportion. Unlike the textbook formula, it stays honest with few cases."""
+    if not total:
+        return None
+    p = successes / total
+    center = p + z * z / (2 * total)
+    margin = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))
+    scale = 1 + z * z / total
+    return round((center - margin) / scale, 3), round((center + margin) / scale, 3)
+
+
 def judge_agreement(sample: dict[str, Any], labels: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Compare the judge with the author on a reviewed sample (eval/samples + eval/gold).
 
     Only "supported" reaches the page, so verdicts are compared as supported / not supported:
     - judge_missed: the judge let through a sentence the author says is not supported (the dangerous error);
     - judge_too_strict: the judge removed a sentence the author says is supported (lost text, not wrong text).
+
+    Agreement alone flatters the judge: most sentences are good, so a judge that approved everything would still
+    agree most of the time (`agreement_if_all_approved`). `catch_rate` is the number that matters: of the
+    sentences the author says are not supported, how many the judge removed.
     """
     rows = [(item, labels[item["id"]]) for item in sample["items"] if item["id"] in labels]
     missed = [item["text"] for item, label in rows
@@ -113,8 +129,15 @@ def judge_agreement(sample: dict[str, Any], labels: dict[str, dict[str, Any]]) -
     strict = [item["text"] for item, label in rows
               if item["judge"]["verdict"] != "supported" and label["verdict"] == "supported"]
     reviewed = len(rows)
+    agreed = reviewed - len(missed) - len(strict)
+    bad = sum(label["verdict"] != "supported" for _, label in rows)
+    caught = bad - len(missed)
     return {"drug": sample["drug"], "sample_size": len(sample["items"]), "reviewed": reviewed,
-            "agreement": round((reviewed - len(missed) - len(strict)) / reviewed, 3) if reviewed else None,
+            "agreement": round(agreed / reviewed, 3) if reviewed else None,
+            "agreement_ci95": wilson_interval(agreed, reviewed),
+            "agreement_if_all_approved": round((reviewed - bad) / reviewed, 3) if reviewed else None,
+            "unsupported": bad, "caught": caught, "catch_rate": round(caught / bad, 3) if bad else None,
+            "catch_rate_ci95": wilson_interval(caught, bad),
             "judge_missed": missed, "judge_too_strict": strict}
 
 
@@ -149,6 +172,11 @@ def main(argv: list[str]) -> int:
             print(f"\njudge vs author ({sample_file.stem}): {agreement['reviewed']}/{agreement['sample_size']} reviewed, "
                   f"agreement {agreement['agreement']:.0%}, missed {len(agreement['judge_missed'])}, "
                   f"too strict {len(agreement['judge_too_strict'])}")
+            if agreement["unsupported"]:
+                low, high = agreement["catch_rate_ci95"]
+                print(f"unsupported sentences caught: {agreement['caught']}/{agreement['unsupported']} "
+                      f"(95% CI {low:.0%}-{high:.0%}); approving everything would agree "
+                      f"{agreement['agreement_if_all_approved']:.0%}")
             for text in agreement["judge_missed"]:
                 print(f"! judge missed: {text}")
     for r in results:

@@ -72,6 +72,34 @@ def test_judge_agreement_counts_both_kinds_of_error():
     assert result["agreement"] == 0.5
     assert result["judge_missed"] == ["invented"]
     assert result["judge_too_strict"] == ["fine but removed"]
+    assert (result["caught"], result["unsupported"], result["catch_rate"]) == (1, 2, 0.5)
+    assert result["agreement_if_all_approved"] == 0.5  # 2 of the 4 reviewed are supported
+
+
+def test_a_judge_that_approves_everything_agrees_often_but_catches_nothing():
+    from bula.evaluation import judge_agreement
+
+    sample = {"drug": "x", "items": [{"id": str(n), "text": "t", "judge": {"verdict": "supported"}} for n in range(10)]}
+    labels = {str(n): {"verdict": "supported" if n else "unsupported"} for n in range(10)}
+    result = judge_agreement(sample, labels)
+    assert result["agreement"] == result["agreement_if_all_approved"] == 0.9
+    assert result["catch_rate"] == 0.0
+
+
+def test_no_unsupported_sentence_means_no_catch_rate():
+    from bula.evaluation import judge_agreement
+
+    result = judge_agreement({"drug": "x", "items": [{"id": "a", "text": "t", "judge": {"verdict": "supported"}}]},
+                             {"a": {"verdict": "supported"}})
+    assert result["catch_rate"] is None and result["catch_rate_ci95"] is None
+
+
+def test_wilson_interval_is_wide_with_few_cases():
+    from bula.evaluation import wilson_interval
+
+    assert wilson_interval(2, 4) == (0.15, 0.85)
+    assert wilson_interval(28, 30) == (0.787, 0.982)
+    assert wilson_interval(0, 0) is None
 
 
 def test_code_written_section_is_checked_but_not_counted_as_the_writer():
