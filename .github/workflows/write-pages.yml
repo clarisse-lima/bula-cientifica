@@ -1,0 +1,45 @@
+name: write pages
+
+# Writes and validates the text of the drugs that have no page yet. Manual only, because it spends money on
+# the Claude API. It runs here and not in a Claude Code cloud session, which refuses API keys of another
+# organization. The key is the repository secret BULA_ANTHROPIC_API_KEY.
+# The result is an artifact, never a commit: pages are built from it and reviewed in a pull request.
+
+on:
+  workflow_dispatch:
+    inputs:
+      drugs:
+        description: "Drugs in Portuguese, separated by spaces (empty = every drug without a page)"
+        default: ""
+      max_usd:
+        description: "Do not start another drug after spending this much (US$)"
+        default: "8"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: write-pages
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m bula.batch --max-usd "$MAX_USD" $DRUGS
+        env:
+          BULA_ANTHROPIC_API_KEY: ${{ secrets.BULA_ANTHROPIC_API_KEY }}
+          DRUGS: ${{ inputs.drugs }}
+          MAX_USD: ${{ inputs.max_usd }}
+      - uses: actions/upload-artifact@v7
+        if: always()  # keep the drugs already paid for, even if a later one failed
+        with:
+          name: out
+          path: out/*.json
+          retention-days: 90
