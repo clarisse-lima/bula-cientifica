@@ -160,6 +160,10 @@ What I chose, what I rejected and why. Most of these came from reviewing real ou
   prefer the current one. The page shows every leaflet section the label has, except dosing. Paracetamol
   is the exception to "prescription label": in the US the oral form is sold over the counter, so its page
   uses the over-the-counter "Drug Facts" label, which is shorter but is the product people actually take.
+  *Updated 25/12/2026:* format and date alone chose badly for some of the other 15 drugs. The most recent
+  enalapril label has no boxed warning, while 57 of 67 enalapril labels warn about fetal toxicity. Now a label
+  must first have an interactions section, then the boxed warning when most labels of that drug carry one, and
+  a plain tablet comes before an extended-release one. Loratadine joins paracetamol on the over-the-counter label.
 - **Injected fetcher.** One place for timeouts, retries (5xx/429) and the disk cache; tests run offline.
 - **"Tissue enhanced" is not "where the drug acts".** AGTR1 is enhanced in liver and placenta, but
   losartan acts on vessels, adrenal gland and kidney. The page must not confuse the two. So HPA gives
