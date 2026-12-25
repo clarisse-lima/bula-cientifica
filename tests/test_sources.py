@@ -395,6 +395,39 @@ def test_openfda_prefers_the_current_label_format():
     assert all(":current:" in f.id for f in facts)
 
 
+def _chosen(*labels):
+    facts = openfda.label_sections(FakeFetcher({openfda.API: {"results": list(labels)}}), "x", "ORAL")
+    return facts[0].id.split(":")[2]
+
+
+def test_openfda_does_not_lose_a_boxed_warning_most_labels_carry():
+    boxed = {"boxed_warning": ["WARNING: FETAL TOXICITY"]}
+    assert _chosen(_label("newest", "ORAL"), _label("a", "ORAL", **boxed), _label("b", "ORAL", **boxed)) == "a"
+    # Carried by a minority only: the most recent label stays.
+    assert _chosen(_label("newest", "ORAL"), _label("other", "ORAL"), _label("a", "ORAL", **boxed)) == "newest"
+
+
+def test_openfda_prefers_the_plain_form_to_a_modified_release_one():
+    er = _label("er", "ORAL", indications_and_usage=["X extended-release tablets are indicated for..."])
+    assert _chosen(er, _label("plain", "ORAL", indications_and_usage=["X tablets are indicated for..."])) == "plain"
+    assert _chosen(er) == "er"
+
+
+def test_openfda_prefers_a_label_with_interactions():
+    older = _label("older-format", "ORAL", drug_interactions=["Warfarin."], clinical_pharmacology=["Older label."])
+    del older["mechanism_of_action"]
+    assert _chosen(_label("no-interactions", "ORAL"), older) == "older-format"
+
+
+def test_openfda_skips_combinations_without_a_separator_in_the_name():
+    combo = _label("combo", "ORAL")
+    combo["openfda"] = {"generic_name": ["LORATADINE PSEUDOEPHEDRINE SULFATE"], "route": ["ORAL"],
+                        "substance_name": ["LORATADINE", "PSEUDOEPHEDRINE SULFATE"]}
+    slash = _label("slash", "ORAL")
+    slash["openfda"] = {"generic_name": ["OLMESARTAN / AMLODIPINE"], "route": ["ORAL"]}
+    assert _chosen(combo, slash, _label("single", "ORAL")) == "single"
+
+
 def test_openfda_current_format_uses_its_own_sections():
     label = _label("plr", "ORAL", warnings_and_cautions=["W."], warnings=["old W."], lactation=["L."])
     facts = openfda.label_sections(FakeFetcher({openfda.API: {"results": [label]}}), "ibuprofen", "ORAL")

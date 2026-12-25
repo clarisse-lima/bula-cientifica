@@ -81,6 +81,9 @@ Do **not** use agent or RAG frameworks (LangChain, LlamaIndex, etc.).
   Never call httpx directly from a source client.
 - Tests run offline from real recorded responses in `tests/fixtures/` (edits documented in its README).
   When adding a source, record a real response first, then write the client and the test.
+- **Text is generated in GitHub Actions**, not in cloud sessions: they refuse Claude API keys of another
+  organization (403 "Access restricted by network policy"). Workflow `write-pages.yml` runs `python -m bula.batch`
+  with the repository secret `BULA_ANTHROPIC_API_KEY`; the result is the `out` artifact.
 - `scripts/check_sources.py` hits the live APIs (no cache). Run it after changing a client.
 - Open Targets (GraphQL, POST only) is validated live and on in `collect`. ChEMBL indications use EFO IDs,
   Open Targets uses MONDO: match through `obsoleteTerms` / `dbXRefs` and show both disease names.

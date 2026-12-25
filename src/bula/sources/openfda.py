@@ -3,9 +3,17 @@ interactions, pregnancy and lactation, use in children and older adults, pharmac
 
 There are many labels per drug (161 for losartan potassium: one per generic manufacturer).
 Selection rule: single-ingredient prescription labels (or over-the-counter ones when the drug sets
-`fda_product_type`, as paracetamol does) for the drug's main route, preferring the
-current label format (it has a mechanism section), then the most recent; older-format labels are
-accepted when no current one exists (oral ibuprofen: all 91 are older format).
+`fda_product_type`, as paracetamol and loratadina do) for the drug's main route. Among those, in order
+(25/12/2026; before that, only the format and the date counted):
+1. a label with an interactions section: the first prednisone label had no interactions, pregnancy or
+   older adults;
+2. a label with a boxed warning, when most labels of the drug have one: the most recent enalapril label
+   lacks the fetal toxicity warning that 57 of 67 carry;
+3. a plain form before a modified-release one: the first clarithromycin label was the extended-release
+   tablet, whose indications leave out H. pylori;
+4. the current label format (it has a mechanism section); older formats are accepted when there is no
+   current one (oral ibuprofen: all 91 are older format);
+5. the most recent.
 Main route (decision 01/12/2026): `fda_route` in data/drugs.json, oral for most, inhalation for
 salbutamol. Without it ibuprofen got the intravenous label (Caldolor). If no label exists for the
 main route, any route is used and the facts say so (`route_matched: false`).
@@ -92,8 +100,27 @@ def _section_text(label: dict, fields: tuple[str, ...]) -> tuple[str, list[str]]
 
 
 def _is_single_ingredient(label: dict) -> bool:
-    names = (label.get("openfda") or {}).get("generic_name") or []
-    return bool(names) and all(" AND " not in name.upper() and "," not in name for name in names)
+    openfda = label.get("openfda") or {}
+    names = openfda.get("generic_name") or []
+    if len(openfda.get("substance_name") or []) > 1:  # "LORATADINE PSEUDOEPHEDRINE SULFATE" has no separator
+        return False
+    return bool(names) and all(" AND " not in name.upper() and "," not in name and "/" not in name for name in names)
+
+
+def _is_modified_release(label: dict) -> bool:
+    text = " ".join(label.get("indications_and_usage") or [])
+    return bool(re.search(r"(extended|delayed)[- ]release", text, flags=re.I))
+
+
+def _rank(labels: list[dict]) -> list[dict]:
+    """Best label first; the sort is stable, so ties keep the most recent first."""
+    boxed_is_usual = sum(bool(label.get("boxed_warning")) for label in labels) > len(labels) / 2
+    return sorted(labels, key=lambda label: (
+        not label.get("drug_interactions"),
+        boxed_is_usual and not label.get("boxed_warning"),
+        _is_modified_release(label),
+        not label.get("mechanism_of_action"),
+    ))
 
 
 def _search(fetcher: Fetcher, fda_name: str, route: str | None, product_type: str) -> list[dict]:
@@ -102,8 +129,7 @@ def _search(fetcher: Fetcher, fda_name: str, route: str | None, product_type: st
         query += f' AND openfda.route:"{route}"'
     data = fetcher.get_json(API, params={"search": query, "sort": "effective_time:desc", "limit": 100})
     labels = [label for label in (data or {}).get("results", []) if _is_single_ingredient(label)]
-    # Current-format labels first (stable sort keeps the most recent first within each group).
-    return sorted(labels, key=lambda label: not label.get("mechanism_of_action"))
+    return _rank(labels)
 
 
 def label_sections(
