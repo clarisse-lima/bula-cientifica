@@ -37,7 +37,7 @@ way a pharmacist would.
   zero misleading tissue claims, about US$ 0.50 per page. The judge is itself evaluated against a
   pharmacist's blind review: it agrees on 28 of 30 sentences, but caught only 2 of the 4 unsupported ones,
   so catching more of those is the next goal.
-- **110 offline tests**, run on every pull request, that replay real recorded API responses, plus a live check of every source.
+- **116 offline tests**, run on every pull request, that replay real recorded API responses, plus a live check of every source.
 
 ## How it works
 
@@ -90,6 +90,7 @@ python scripts/check_sources.py         # live check: do the APIs still answer a
 python -m bula.collect losartana        # collect facts -> out/losartana.facts.json
 python prototype/render_page.py losartana             # prototype page -> out/pages/losartana/
 python -m bula.evaluation               # automatic eval over saved outputs (no model call)
+python -m bula.challenge --dry-run      # judge challenge set: shows the calls (without --dry-run it calls the model)
 python -m http.server --directory out/pages/losartana 8000   # open http://localhost:8000
 ```
 
@@ -142,6 +143,14 @@ What I chose, what I rejected and why. Most of these came from reviewing real ou
   The error that matters is an unsupported sentence reaching the page, so the main number is the catch rate:
   of the sentences I marked as not supported, how many the judge removed. It comes with a 95% interval
   (Wilson), because with 4 bad sentences the range is wide and hiding that would be misleading.
+- **Wrong sentences made on purpose, to measure the judge with a known answer.** Real output has too few bad
+  sentences to measure what the judge misses. So I start from sentences I had already approved and break each
+  one in a known way: flip the meaning, change a number, turn a "may" into a certainty, swap a drug or a disease,
+  or add something the cited text does not say, even if it is true. The alternative was to review hundreds of real
+  sentences until enough errors turned up. The judge sees the broken sentences mixed with good ones, one call per
+  section as in the pipeline, and never two versions of the same sentence, because the contrast would give the
+  answer away. Sentences that are faithful but leave out a caution are reported apart, because today the judge is
+  not asked about what is missing. The limit: these errors are ones we thought of, and real ones can be subtler.
 - **The reference for "supported" is what the cited fact says, not what is true.** When I first reviewed the
   judge's sample I marked three sentences as supported because, as a pharmacist, I knew they were right
   (what primary dysmenorrhea is, what prostaglandins do). But the project's rule is that every claim has a
