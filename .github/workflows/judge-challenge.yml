@@ -1,0 +1,37 @@
+name: judge challenge
+
+# Runs the judge on the sentences broken on purpose (eval/challenge). Manual only, because it spends money on
+# the Claude API. It runs here and not in a Claude Code cloud session, which refuses API keys of another
+# organization. The key is the repository secret BULA_ANTHROPIC_API_KEY.
+# The result is an artifact, never a commit: it reaches eval/results/ and the README through a pull request.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-challenge
+  cancel-in-progress: false
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Run the judge
+        shell: bash  # with pipefail, so a failed run is not hidden by tee
+        run: python -m bula.challenge | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          BULA_ANTHROPIC_API_KEY: ${{ secrets.BULA_ANTHROPIC_API_KEY }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: judge-challenge
+          path: eval/results/*.json
+          retention-days: 90
